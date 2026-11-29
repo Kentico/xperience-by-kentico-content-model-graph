@@ -91,7 +91,7 @@ namespace DancingGoat.Controllers
         }
 
 
-        // POST: Account/Logout
+        // POST: Account/Logout 
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]

@@ -56,7 +56,7 @@ internal class UniqueProductSkuValidationRule : ValidationRule<string>
 
         if (collidingContentItemIdentifier == null)
         {
-            // The SKU code is unique, the validation passes
+            // The SKU code is unique, the validation passes 
             return ValidationResult.Success;
         }
         else

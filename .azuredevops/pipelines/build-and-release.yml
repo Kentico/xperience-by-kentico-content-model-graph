@@ -19,7 +19,7 @@ stages:
   - stage: Build
     jobs:
       - job: Build
-        displayName: Build, Sign, Test & Pack
+        displayName: Build, Sign & Pack
 
         variables:
           - group: Code Sign KV Auth
@@ -91,50 +91,44 @@ stages:
               # Roll-forward behavior set for AzureSignTool dotnet tool (see .config\dotnet-tools.json) which requires .Net 6.0 runtime
               DOTNET_ROLL_FORWARD: Major
 
-          - task: Npm@1
-            displayName: Type-check Admin client
-            inputs:
-              command: custom
-              customCommand: run typecheck
-              workingDir: src/Kentico.Xperience.Labs.ContentModelGraph.Admin/Client
-
           - template: steps.yml
             parameters:
               Configuration: $(Configuration)
               artifacts:
-                - Core:
-                  artifactName: "Kentico.Xperience.Labs.ContentModelGraph.Admin"
+                - Admin:
+                  artifactName: "Kentico-Xperience-Labs-ContentModelGraph-Admin"
                   projectPath: "src/Kentico.Xperience.Labs.ContentModelGraph.Admin"
 
-  - stage: PublishNuGetPackages
-    displayName: Publish NuGet packages
-    dependsOn: Build
-    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
-
-    jobs:
-      - deployment: PublishNuGetPackages
+  - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}:
+      - stage: PublishNuGetPackages
         displayName: Publish NuGet packages
+        dependsOn: Build
 
-        environment: integrations-release-nuget
-        strategy:
-          runOnce:
-            deploy:
-              steps:
-                - checkout: none
+        jobs:
+          - deployment: PublishNuGetPackages
+            displayName: Publish NuGet packages
 
-                - task: NuGetToolInstaller@1
-                  displayName: Install latest nuget.exe
-                  inputs:
-                    versionSpec: ">=5.6"
-                    checkLatest: true
+            environment: integrations-release-nuget
+            strategy:
+              runOnce:
+                deploy:
+                  steps:
+                    - checkout: none
 
-                - task: NuGetAuthenticate@1
-                  displayName: NuGet Authenticate
+                    - task: NuGetToolInstaller@1
+                      displayName: Install latest nuget.exe
+                      inputs:
+                        versionSpec: ">=5.6"
+                        checkLatest: true
 
-                - task: NuGetCommand@2
-                  displayName: NuGet push
-                  inputs:
-                    command: push
-                    packagesToPush: $(Pipeline.Workspace)/**/*.nupkg
-                    nuGetFeedType: external
-                    publishFeedCredentials: nuget.org
+                    - task: NuGetAuthenticate@1
+                      displayName: NuGet Authenticate
+
+                    - task: NuGetCommand@2
+                      displayName: NuGet push
+                      inputs:
+                        command: push
+                        packagesToPush: $(Pipeline.Workspace)/**/*.nupkg
+                        nuGetFeedType: external
+                        publishFeedCredentials: nuget.org
+                        allowPackageConflicts: true

@@ -65,10 +65,7 @@ export const initialItems = (graph: ContentItemRelationshipGraphDto) => {
   const items = new Map<string, ContentItemRelationshipItemDto>();
   items.set(itemNodeId(graph.rootItem), graph.rootItem);
 
-  for (const relationship of [
-    ...(graph.incoming ?? []),
-    ...(graph.outgoing ?? []),
-  ]) {
+  for (const relationship of [...graph.incoming, ...graph.outgoing]) {
     items.set(itemNodeId(relationship.relatedItem), relationship.relatedItem);
   }
 
@@ -79,7 +76,7 @@ export const initialEdges = (graph: ContentItemRelationshipGraphDto) => {
   const rootId = itemNodeId(graph.rootItem);
   const edges = new Map<string, RelationshipEdgeRecord>();
 
-  for (const relationship of graph.incoming ?? []) {
+  for (const relationship of graph.incoming) {
     const source = itemNodeId(relationship.relatedItem);
     const field = relationshipField(relationship);
     edges.set(edgeContentKey(source, rootId, field), {
@@ -93,7 +90,7 @@ export const initialEdges = (graph: ContentItemRelationshipGraphDto) => {
     });
   }
 
-  for (const relationship of graph.outgoing ?? []) {
+  for (const relationship of graph.outgoing) {
     const target = itemNodeId(relationship.relatedItem);
     const field = relationshipField(relationship);
     edges.set(edgeContentKey(rootId, target, field), {

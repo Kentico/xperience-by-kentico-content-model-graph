@@ -11,7 +11,6 @@ import {
   useEdgesState,
   useNodesState,
   useReactFlow,
-  type Edge,
 } from "@xyflow/react";
 import {
   Button,
@@ -508,15 +507,13 @@ const ContentItemRelationshipsGraph = ({
 
       // The item was deleted after the graph was rendered. Flag the node so it renders as missing
       // and stops offering expansion, keeping the metadata and edges already discovered for it.
-      if (response.rootItem?.isMissing) {
+      if (response.rootItem.isMissing) {
         setItems((current) => markItemMissing(current, nodeId));
         return;
       }
 
       const relationships =
-        direction === "incoming"
-          ? (response.incoming ?? [])
-          : (response.outgoing ?? []);
+        direction === "incoming" ? response.incoming : response.outgoing;
 
       setItems((current) => mergeExpandedItems(current, relationships));
       setEdgeRecords((current) =>
@@ -707,14 +704,16 @@ const ContentItemRelationshipsGraph = ({
 
   const [nodes, setNodes, onNodesChange] =
     useNodesState<RelationshipNode>(layoutedNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(layoutedEdges);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(layoutedEdges);
 
   useEffect(() => {
     setNodes(layoutedNodes);
     setEdges(layoutedEdges);
   }, [layoutedNodes, layoutedEdges, setNodes, setEdges]);
 
-  const onFitView = useCallback(() => fitView({ duration: 300 }), [fitView]);
+  const onFitView = useCallback(() => {
+    void fitView({ duration: 300 });
+  }, [fitView]);
 
   return (
     <div className="cmg-relationships-root">
@@ -745,9 +744,9 @@ const ContentItemRelationshipsGraph = ({
                   }
                   size={ButtonSize.XS}
                   color={ButtonColor.Quinary}
-                  onClick={() =>
-                    setDirection((current) => (current === "LR" ? "TB" : "LR"))
-                  }
+                  onClick={() => {
+                    setDirection((current) => (current === "LR" ? "TB" : "LR"));
+                  }}
                 />
                 <Button
                   icon={showEdgeLabels ? "xp-eye-slash" : "xp-eye"}
@@ -764,7 +763,9 @@ const ContentItemRelationshipsGraph = ({
                   size={ButtonSize.XS}
                   color={ButtonColor.Quinary}
                   active={showEdgeLabels}
-                  onClick={() => setShowEdgeLabels((current) => !current)}
+                  onClick={() => {
+                    setShowEdgeLabels((current) => !current);
+                  }}
                 />
                 <Button
                   icon="xp-bullseye"
@@ -788,15 +789,15 @@ const ContentItemRelationshipsGraph = ({
                   aria-label="Export JSON"
                   size={ButtonSize.XS}
                   color={ButtonColor.Quinary}
-                  onClick={() =>
+                  onClick={() => {
                     exportJson(
                       items.get(rootId) ?? graph.rootItem,
                       rootId,
                       visibleItems,
                       visibleRecords,
                       graph.languageCode ?? null,
-                    )
-                  }
+                    );
+                  }}
                 />
               </div>
             </Panel>
@@ -811,7 +812,9 @@ const ContentItemRelationshipsGraph = ({
                 aria-label="Highlight items by name"
                 placeholder="Highlight by name..."
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                }}
               />
             </Panel>
             {(graph.truncations?.length ?? 0) > 0 && (
@@ -854,7 +857,9 @@ const ContentItemRelationshipsGraph = ({
                 size={ButtonSize.XS}
                 color={ButtonColor.Quinary}
                 active={minimapExpanded}
-                onClick={() => setMinimapExpanded((expanded) => !expanded)}
+                onClick={() => {
+                  setMinimapExpanded((expanded) => !expanded);
+                }}
               />
             </Panel>
             <Controls />

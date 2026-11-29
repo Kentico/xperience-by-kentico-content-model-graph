@@ -130,7 +130,7 @@ const controlPoint = (side: Side, from: Point, to: Point): Point => {
       return { x: from.x + controlOffset(to.x - from.x), y: from.y };
     case "top":
       return { x: from.x, y: from.y - controlOffset(from.y - to.y) };
-    default:
+    case "bottom":
       return { x: from.x, y: from.y + controlOffset(to.y - from.y) };
   }
 };

@@ -3,7 +3,7 @@
     internal static class DancingGoatTaxonomyConstants
     {
         /// <summary>
-        /// Name of the product tag taxonomy.
+        /// Name of the product tag taxonomy.   
         /// </summary>
         public const string PRODUCT_TAGS_TAXONOMY_NAME = "ProductTags";
 

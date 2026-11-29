@@ -134,11 +134,7 @@ test("expanding onto a tag the root already carries draws two distinctly identif
 
   assertSound(drawn, "after expanding a");
   // Both references are on the canvas. Keyed on the server id, one of them was swallowed.
-  assert.deepEqual(drawn.edgePairs, [
-    "a->TAG-1",
-    "root->TAG-1",
-    "root->a",
-  ]);
+  assert.deepEqual(drawn.edgePairs, ["a->TAG-1", "root->TAG-1", "root->a"]);
 });
 
 test("resetting after an expansion restores exactly the graph the server first sent", () => {
@@ -224,8 +220,10 @@ test("the canvas stays sound across arbitrary expand-and-reset sequences", () =>
   // A ground-truth reference graph, and a server that answers for any item in it. Relationship ids follow
   // the server's own scheme, collisions and all: an incoming id names the source and the reference group
   // but never the target, so two items selected in one field report the same id from either target.
-  const rand = ((seed) => () =>
-    (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff)(20250925);
+  const rand = (
+    (seed) => () =>
+      (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff
+  )(20250925);
 
   for (let run = 0; run < 200; run++) {
     const count = 5;
@@ -307,7 +305,11 @@ test("the canvas stays sound across arbitrary expand-and-reset sequences", () =>
 
     const reset = canvas(initialItems(graph), initialEdges(graph), rootId);
     assertSound(reset, `run ${run} reset`);
-    assert.deepEqual(reset, pristine, `run ${run}: reset did not restore the graph`);
+    assert.deepEqual(
+      reset,
+      pristine,
+      `run ${run}: reset did not restore the graph`,
+    );
   }
 });
 
@@ -324,7 +326,10 @@ test("an item referencing itself is drawn as one self-loop", () => {
   );
   const graph = graphOf(root, {
     incoming: [{ ...selfReference, direction: "incoming" }],
-    outgoing: [selfReference, relationship("item:1=>item:2", item("a"), "related")],
+    outgoing: [
+      selfReference,
+      relationship("item:1=>item:2", item("a"), "related"),
+    ],
   });
 
   const drawn = canvas(initialItems(graph), initialEdges(graph), "root");

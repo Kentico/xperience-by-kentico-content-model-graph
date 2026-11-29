@@ -1,8 +1,6 @@
 # Xperience by Kentico Labs: Content Model Graph
 
-[![Kentico Labs](https://img.shields.io/badge/Kentico_Labs-grey?labelColor=orange)](https://github.com/Kentico)
-[![CI](https://github.com/Kentico/xperience-by-kentico-content-model-graph/actions/workflows/ci.yml/badge.svg)](https://github.com/Kentico/xperience-by-kentico-content-model-graph/actions/workflows/ci.yml)
-[![NuGet Package](https://img.shields.io/nuget/vpre/Kentico.Xperience.Labs.ContentModelGraph.Admin.svg)](https://www.nuget.org/packages/Kentico.Xperience.Labs.ContentModelGraph.Admin)
+[![Kentico Labs](https://img.shields.io/badge/Kentico_Labs-grey?labelColor=orange&logo=data:image/svg+xml;base64,PHN2ZyBjbGFzcz0ic3ZnLWljb24iIHN0eWxlPSJ3aWR0aDogMWVtOyBoZWlnaHQ6IDFlbTt2ZXJ0aWNhbC1hbGlnbjogbWlkZGxlO2ZpbGw6IGN1cnJlbnRDb2xvcjtvdmVyZmxvdzogaGlkZGVuOyIgdmlld0JveD0iMCAwIDEwMjQgMTAyNCIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Ik05NTYuMjg4IDgwNC40OEw2NDAgMjc3LjQ0VjY0aDMyYzE3LjYgMCAzMi0xNC40IDMyLTMycy0xNC40LTMyLTMyLTMyaC0zMjBjLTE3LjYgMC0zMiAxNC40LTMyIDMyczE0LjQgMzIgMzIgMzJIMzg0djIxMy40NEw2Ny43MTIgODA0LjQ4Qy00LjczNiA5MjUuMTg0IDUxLjIgMTAyNCAxOTIgMTAyNGg2NDBjMTQwLjggMCAxOTYuNzM2LTk4Ljc1MiAxMjQuMjg4LTIxOS41MnpNMjQxLjAyNCA2NDBMNDQ4IDI5NS4wNFY2NGgxMjh2MjMxLjA0TDc4Mi45NzYgNjQwSDI0MS4wMjR6IiAgLz48L3N2Zz4=)](https://github.com/Kentico/.github/blob/main/SUPPORT.md#labs-limited-support) [![CI: Build and Test](https://github.com/Kentico/xperience-by-kentico-content-model-graph/actions/workflows/ci.yml/badge.svg)](https://github.com/Kentico/xperience-by-kentico-content-model-graph/actions/workflows/ci.yml) [![NuGet Package](https://img.shields.io/nuget/vpre/Kentico.Xperience.Labs.ContentModelGraph.Admin.svg)](https://www.nuget.org/packages/Kentico.Xperience.Labs.ContentModelGraph.Admin)
 
 > [!NOTE]
 > This package replaces the old `Kentico.Xperience.ContentModelGraph` package (final version 1.1.0). To migrate, swap the package reference for `Kentico.Xperience.Labs.ContentModelGraph.Admin` and update `using Kentico.Xperience.ContentModelGraph` to `using Kentico.Xperience.Labs.ContentModelGraph.Admin`.
@@ -26,24 +24,40 @@ The graph is generated from Xperience metadata. It does not inspect application 
 
 ### Screenshots
 
-<a href="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/docs/images/dancing-goat-content-model-graph.jpg">
-  <img src="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/docs/images/dancing-goat-content-model-graph.jpg" width="800" alt="Dancing Goat content model graph in the Xperience administration">
+The whole Dancing Goat content model in the **Content model graph (Labs)** application, with the filters panel open:
+
+<a href="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/images/screenshots/admin-content-model-graph.png">
+  <img src="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/images/screenshots/admin-content-model-graph.png" width="800" alt="Content model graph (Labs) application showing every Dancing Goat content type, reusable field schema, taxonomy, and form, with the filters panel open">
 </a>
 
-<a href="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/docs/images/xperience-by-kentico-commerce-model-graph.jpg">
-  <img src="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/docs/images/xperience-by-kentico-commerce-model-graph.jpg" width="800" alt="Xperience by Kentico commerce model graph in the Xperience administration">
+The same graph filtered to the Commerce system object types and their references:
+
+<a href="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/images/screenshots/admin-commerce-model-graph.png">
+  <img src="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/images/screenshots/admin-commerce-model-graph.png" width="800" alt="Content model graph filtered to the Xperience Commerce system object types, such as Order, Order item, Customer, and Promotion, and the references between them">
 </a>
 
-<a href="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/docs/images/dancing-goat-taxonomy-content-model-graph.jpg">
-  <img src="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/docs/images/dancing-goat-taxonomy-content-model-graph.jpg" width="800" alt="Content model graph tab of a Dancing Goat taxonomy, filtered to the content types that reference it">
+The **Content model graph (Labs)** tab of the Coffee product content type, showing its neighbors:
+
+<a href="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/images/screenshots/admin-content-type-content-model-graph.png">
+  <img src="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/images/screenshots/admin-content-type-content-model-graph.png" width="800" alt="Content model graph tab of the Dancing Goat Coffee product content type, showing the Cafe type that references it, its reusable field schemas, and its taxonomies">
 </a>
 
-<a href="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/docs/images/dancing-goat-content-item-graph.jpg">
-  <img src="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/docs/images/dancing-goat-content-item-graph.jpg" width="800" alt="Content graph (Labs) page for a Dancing Goat content item in the Xperience administration">
+The **Content graph (Labs)** page of the Dancing Goat home page, showing the items its Page Builder widgets reference:
+
+<a href="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/images/screenshots/admin-web-page-content-graph.png">
+  <img src="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/images/screenshots/admin-web-page-content-graph.png" width="800" alt="Content graph (Labs) page of the Dancing Goat Home web page, showing the navigation item that links to it and the events, testimonials, images, and pages its widgets reference">
 </a>
 
-<a href="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/docs/images/dancing-goat-email-item-graph.jpg">
-  <img src="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/docs/images/dancing-goat-email-item-graph.jpg" width="800" alt="Content graph (Labs) page for a Dancing Goat email channel item in the Xperience administration">
+The **Content graph (Labs)** page of an email:
+
+<a href="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/images/screenshots/admin-email-content-graph.png">
+  <img src="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/images/screenshots/admin-email-content-graph.png" width="800" alt="Content graph (Labs) page of the Dancing Goat Autoresponder email, showing the social links and logo image it references">
+</a>
+
+The **Content graph (Labs)** page of a form, showing the page that embeds it through the Form Widget:
+
+<a href="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/images/screenshots/admin-form-content-graph.png">
+  <img src="https://raw.githubusercontent.com/Kentico/xperience-by-kentico-content-model-graph/refs/heads/main/images/screenshots/admin-form-content-graph.png" width="800" alt="Content graph (Labs) page of the Coffee sample list form, showing the Coffee samples landing page that embeds it through the Form widget">
 </a>
 
 ### Videos
@@ -56,18 +70,23 @@ Watch and see how you can use this library to explore the entire data model of y
 
 ## Requirements
 
-| Xperience version | Library version                                         |
+### Library Version Matrix
+
+| Xperience Version | Library Version                                         |
 | ----------------- | ------------------------------------------------------- |
-| >= 31.9.2         | 2.0.0                                                   |
+| >= 31.11.0        | 3.0.0                                                   |
+| 31.9.2 - 31.10.x  | 2.0.0                                                   |
 | >= 31.7.3         | 1.0.0 - 1.1.0 (final release under the old package ID) |
 
-- .NET 10.0 or newer
-- Xperience by Kentico 31.9.2 or newer
+### Dependencies
+
+- [ASP.NET Core 10.0](https://dotnet.microsoft.com/en-us/download)
+- [Xperience by Kentico](https://docs.kentico.com) 31.11.0 or newer
 
 ## Package Installation
 
 ```powershell
-dotnet add package Kentico.Xperience.Labs.ContentModelGraph.Admin --version 2.0.0
+dotnet add package Kentico.Xperience.Labs.ContentModelGraph.Admin --version 3.0.0
 ```
 
 ## Quick Start
@@ -88,14 +107,20 @@ See the [Usage Guide](./docs/Usage-Guide.md) for graph behavior and client devel
 
 ## Contributing
 
-See [Contributing Setup](./docs/Contributing-Setup.md) and Kentico's [contribution guidelines](https://github.com/Kentico/.github/blob/main/CONTRIBUTING.md).
+To see the guidelines for Contributing to Kentico open source software, please see [Kentico's `CONTRIBUTING.md`](https://github.com/Kentico/.github/blob/main/CONTRIBUTING.md) for more information and follow the [Kentico's `CODE_OF_CONDUCT`](https://github.com/Kentico/.github/blob/main/CODE_OF_CONDUCT.md).
+
+Instructions and technical details for contributing to **this** project can be found in [Contributing Setup](./docs/Contributing-Setup.md).
 
 ## License
 
-Distributed under the MIT License. See [LICENSE.md](./LICENSE.md).
+Distributed under the MIT License. See [`LICENSE.md`](./LICENSE.md) for more information.
 
 ## Support
 
-This project has Kentico Labs limited support. See [SUPPORT.md](https://github.com/Kentico/.github/blob/main/SUPPORT.md#labs-limited-support).
+[![Kentico Labs](https://img.shields.io/badge/Kentico_Labs-grey?labelColor=orange&logo=data:image/svg+xml;base64,PHN2ZyBjbGFzcz0ic3ZnLWljb24iIHN0eWxlPSJ3aWR0aDogMWVtOyBoZWlnaHQ6IDFlbTt2ZXJ0aWNhbC1hbGlnbjogbWlkZGxlO2ZpbGw6IGN1cnJlbnRDb2xvcjtvdmVyZmxvdzogaGlkZGVuOyIgdmlld0JveD0iMCAwIDEwMjQgMTAyNCIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Ik05NTYuMjg4IDgwNC40OEw2NDAgMjc3LjQ0VjY0aDMyYzE3LjYgMCAzMi0xNC40IDMyLTMycy0xNC40LTMyLTMyLTMyaC0zMjBjLTE3LjYgMC0zMiAxNC40LTMyIDMyczE0LjQgMzIgMzIgMzJIMzg0djIxMy40NEw2Ny43MTIgODA0LjQ4Qy00LjczNiA5MjUuMTg0IDUxLjIgMTAyNCAxOTIgMTAyNGg2NDBjMTQwLjggMCAxOTYuNzM2LTk4Ljc1MiAxMjQuMjg4LTIxOS41MnpNMjQxLjAyNCA2NDBMNDQ4IDI5NS4wNFY2NGgxMjh2MjMxLjA0TDc4Mi45NzYgNjQwSDI0MS4wMjR6IiAgLz48L3N2Zz4=)](https://github.com/Kentico/.github/blob/main/SUPPORT.md#labs-limited-support)
 
-For security issues, see [SECURITY.md](https://github.com/Kentico/.github/blob/main/SECURITY.md).
+This project has **Kentico Labs limited support**.
+
+See [`SUPPORT.md`](https://github.com/Kentico/.github/blob/main/SUPPORT.md#labs-limited-support) for more information.
+
+For any security issues see [`SECURITY.md`](https://github.com/Kentico/.github/blob/main/SECURITY.md).

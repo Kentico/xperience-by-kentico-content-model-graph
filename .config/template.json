@@ -1,0 +1,16 @@
+{
+  "template": "Kentico/repo-template-xperience",
+  "version": "v1.2.1",
+  "commit": "f919f5b2acbdcaba7f6aaa579e5125b4c1b72b90",
+  "setup": {
+    "family": "Labs",
+    "name": "ContentModelGraph",
+    "displayName": "Content Model Graph",
+    "example": false,
+    "noAdmin": false,
+    "gitHubOrg": "Kentico",
+    "repoSlug": "xperience-by-kentico-content-model-graph",
+    "author": null
+  },
+  "skipped": []
+}

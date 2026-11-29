@@ -48,8 +48,7 @@ const hasText = (value: string | null | undefined): value is string =>
 // The platform's own wording on the Content hub "Used in" tab, where a row for an item the user cannot
 // read is shown in full but with its link disabled. Shared by the disabled link's tooltip and the icon
 // beside it so the two cannot drift apart.
-export const RESTRICTED_TOOLTIP =
-  "You don't have permission to read this item";
+export const RESTRICTED_TOOLTIP = "You don't have permission to read this item";
 
 const hasLinks = (item: ContentItemRelationshipItemDto) =>
   hasText(item.adminUrl) || hasText(item.liveUrl);
@@ -122,7 +121,9 @@ const ExpandButton = ({
     color={ButtonColor.Quinary}
     inProgress={status === "loading"}
     disabled={status === "loading"}
-    onClick={() => onExpand(direction)}
+    onClick={() => {
+      onExpand(direction);
+    }}
   />
 );
 

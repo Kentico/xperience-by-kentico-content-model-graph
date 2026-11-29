@@ -8,7 +8,7 @@ using CMS.Globalization;
 namespace Samples.DancingGoat
 {
     /// <summary>
-    /// Class responsible for retrieving customer's personal data.
+    /// Class responsible for retrieving customer's personal data. 
     /// </summary>
     internal class SampleCustomerDataCollectorCore
     {

@@ -122,7 +122,7 @@ public class ContentItemGraphPermissionEvaluatorTests
         {
             Assert.That(access.ContentTypes, Is.True);
             Assert.That(access.Taxonomy, Is.True);
-            Assert.That(access.Forms, Is.True);
+            Assert.That(access.Forms.IsUnrestricted, Is.True);
             Assert.That(access.Modules, Is.True);
         });
     }
@@ -132,7 +132,7 @@ public class ContentItemGraphPermissionEvaluatorTests
     public async Task GetViewableItemIds_WithNoItems_ReturnsEmptyWithoutQuerying()
     {
         var evaluator = new ContentItemGraphPermissionEvaluator(
-            null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!);
+            null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!);
 
         var viewable = await evaluator.GetViewableItemIds([]);
 

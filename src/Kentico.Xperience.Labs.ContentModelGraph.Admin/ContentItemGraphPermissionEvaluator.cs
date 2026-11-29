@@ -30,9 +30,10 @@ public interface IContentItemGraphPermissionEvaluator
     public Task<IReadOnlySet<int>> GetViewableItemIds(IReadOnlyCollection<int> contentItemIds);
 
     /// <summary>
-    /// Whether the current user may open the administration applications a graph links out to. Four checks,
-    /// evaluated once and reused for the whole request - a graph holds many content type, tag and object
-    /// type nodes, and they all link into the same four applications.
+    /// Whether the current user may open the administration applications a graph links out to. Evaluated once
+    /// and reused for the whole request - a graph holds many content type, tag, form and object type nodes,
+    /// and they all link into the same four applications. Forms are checked per workspace, one check for each
+    /// workspace of the instance.
     /// </summary>
     public Task<GraphApplicationAccess> GetApplicationAccess();
 }
@@ -48,16 +49,17 @@ public interface IContentItemGraphPermissionEvaluator
 /// </remarks>
 /// <param name="ContentTypes">The Content types application, linked to by every content item node.</param>
 /// <param name="Taxonomy">The Taxonomy application, linked to by tag nodes.</param>
-/// <param name="Forms">The Forms application, linked to by form nodes - both the form nodes of the
-/// relationships graph and the form classes of the content model graph, which are authored there and not
-/// in Modules.</param>
+/// <param name="Forms">The workspaces of the Forms application the user may open, linked to by form nodes -
+/// both the form nodes of the relationships graph and the form classes of the content model graph, which are
+/// authored there and not in Modules. Forms permissions are granted per workspace, so a form gets a link only
+/// when its own workspace is open.</param>
 /// <param name="Modules">The Modules application, linked to by the content model graph's object type
 /// nodes - every class that is neither a content type nor a form. Access to the application is the whole
 /// check: the individual class definitions inside it are not separately gated.</param>
-public sealed record GraphApplicationAccess(bool ContentTypes, bool Taxonomy, bool Forms, bool Modules)
+public sealed record GraphApplicationAccess(bool ContentTypes, bool Taxonomy, FormWorkspaceAccess Forms, bool Modules)
 {
     /// <summary>Every application open - what an administrator gets, and the default for a graph built outside a request.</summary>
-    public static GraphApplicationAccess All { get; } = new(ContentTypes: true, Taxonomy: true, Forms: true, Modules: true);
+    public static GraphApplicationAccess All { get; } = new(ContentTypes: true, Taxonomy: true, Forms: FormWorkspaceAccess.All, Modules: true);
 }
 
 /// <summary>
@@ -86,7 +88,8 @@ public sealed class ContentItemGraphPermissionEvaluator(
     IInfoProvider<WebPageAclMappingInfo> webPageAclMappingInfoProvider,
     IInfoProvider<WebsiteChannelInfo> websiteChannelInfoProvider,
     IInfoProvider<EmailChannelInfo> emailChannelInfoProvider,
-    IInfoProvider<HeadlessChannelInfo> headlessChannelInfoProvider)
+    IInfoProvider<HeadlessChannelInfo> headlessChannelInfoProvider,
+    IInfoProvider<WorkspaceInfo> workspaceInfoProvider)
     : IContentItemGraphPermissionEvaluator
 {
     /// <summary>
@@ -99,7 +102,7 @@ public sealed class ContentItemGraphPermissionEvaluator(
         $"{applicationIdentifier}_{channelObjectGuid}";
 
     /// <summary>
-    /// Held for the lifetime of the evaluator, which is registered scoped - so the four application checks
+    /// Held for the lifetime of the evaluator, which is registered scoped - so the application checks
     /// happen once per request no matter how many graphs, nodes or expansion commands ask for them.
     /// </summary>
     private GraphApplicationAccess? applicationAccess;
@@ -117,10 +120,33 @@ public sealed class ContentItemGraphPermissionEvaluator(
             : new GraphApplicationAccess(
                 ContentTypes: HasApplicationPermission(user, ContentTypesApplication.IDENTIFIER, SystemPermissions.VIEW),
                 Taxonomy: HasApplicationPermission(user, TaxonomyApplication.IDENTIFIER, SystemPermissions.VIEW),
-                Forms: HasApplicationPermission(user, FormsApplication.IDENTIFIER, SystemPermissions.VIEW),
+                Forms: await GetFormWorkspaceAccess(),
                 Modules: HasApplicationPermission(user, ModulesApplication.IDENTIFIER, SystemPermissions.VIEW));
 
         return applicationAccess;
+    }
+
+    // Forms permissions are granted per workspace (Xperience 31.11.0), like the Content hub. Instances have a
+    // handful of workspaces, so each is evaluated rather than looking up the forms of a graph first.
+    private async Task<FormWorkspaceAccess> GetFormWorkspaceAccess()
+    {
+        var workspaceIds = await workspaceInfoProvider.Get()
+            .Column(nameof(WorkspaceInfo.WorkspaceID))
+            .GetListResultAsync<int>();
+
+        var viewable = new List<int>();
+        foreach (int workspaceId in workspaceIds)
+        {
+            if ((await workspacePermissionEvaluator.Evaluate(
+                WorkspaceDataPermissions.VIEW,
+                typeof(FormsApplication),
+                workspaceId)).Succeeded)
+            {
+                viewable.Add(workspaceId);
+            }
+        }
+
+        return FormWorkspaceAccess.For(viewable);
     }
 
     public async Task<IReadOnlySet<int>> GetViewableItemIds(IReadOnlyCollection<int> contentItemIds)

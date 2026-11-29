@@ -1,84 +1,57 @@
 # Agent instructions
 
+## Repository
+
+Content Model Graph is a Kentico Labs library: an Xperience by Kentico administration application that visualizes the content model (content types, reusable field schemas, taxonomies, forms, object types) and the references between content items.
+
+This repository was created from the Kentico repository template, the starting point for Xperience by Kentico integrations, Kentico Labs projects, example projects, and community libraries. The template supplied the first commit: build and CI setup, agent skills, the DancingGoat sample, and the Aspire host. GitHub does not sync template changes afterwards; this content is now the repository's own. The `update-template` skill brings in newer template releases where they fit; `.config/template.json` records the last one adopted, the setup choices, and changes skipped on purpose. Run it every month or two, or when the user asks.
+
+- `src/Kentico.Xperience.Labs.ContentModelGraph.Admin` – the library, published as a NuGet package; it extends the Xperience administration with a React client in `Client/` (no separate core project)
+- `tests/` – NUnit unit tests; Playwright e2e tests in `tests/e2e`; admin client unit tests are `*.test.mjs` next to the code in `Client/src` (`npm test`)
+- `examples/DancingGoat` – Xperience sample site that uses the libraries; `examples/AppHost` – Aspire host that runs it locally
+- `docs/` – usage guide and contributor setup
+- `.agent-resources/` – agent planning docs (see below)
+
+Skills in `.claude/skills/`:
+
+- `setup-local` – local environment (SQL Server, database, secrets, npm, Playwright)
+- `update-xperience` – Xperience version updates
+- `update-template` – adopt changes from newer releases of the template
+- `create-pull-request` – create or update the pull request for the current branch
+- `design-conventions` – DancingGoat UI and copy
+
 ## Development
 
 - Before a commit, format with: `dotnet format --no-restore`
+- TypeScript in `tests/e2e`: before a commit that touches it, run there `npm run format`, `npm run lint` (`npm run lint:fix` fixes what it can), and `npm run typecheck`; CI fails on any of them. ESLint rules: the folder's `eslint.config.mjs`; Prettier: root `.prettierrc.json`, Markdown excluded. Fix findings; disable a rule inline only with a comment saying why.
+- The same applies to the admin client in `src/*/Client`.
+- npm installs only versions at least 3 days old (`min-release-age` in each `.npmrc`; keep it). An npm `notarget` error usually means a locked version is newer: see "Minimum package age" in `docs/Contributing-Setup.md`.
+- README screenshots come from `npm run screenshots`, never by hand. When a change alters UI they show or adds UI worth showing, update the capture, run it, and look at the images. See "README screenshots" in `tests/e2e/README.md`.
+- `global.json` pins the exact .NET SDK (`rollForward: disable`): the lock files record SDK-implicit packages, so a different SDK fails `dotnet restore --locked-mode`. To change the SDK, edit `global.json`, run `dotnet restore --force-evaluate`, and commit both.
+- Releases: `VersionPrefix` / `VersionSuffix` in `Directory.Build.props`, then the publish pipeline; see "Releasing" in `docs/Contributing-Setup.md`.
 - `examples/` is excluded from formatting by `examples/.editorconfig` (`generated_code = true`)
 - The Dancing Goat connection string and management API secret can be committed to source control because they are for local development only.
+- Package versions live only in `Directory.Packages.props` files; lock files are committed, so restore with `--force-evaluate` after changing versions or project references.
+  - Root: every version, plus the minimum Xperience version the libraries in `src/` support.
+  - `examples/Directory.Packages.props`: imports the root and overrides the Xperience versions for DancingGoat, which can run a newer Xperience to check the libraries against it.
 
-## Planning docs (`.agent-resources/`)
+## Xperience version and DancingGoat
 
-- `STATUS.md` – single source for current state (components, open checks, pending decisions). Update after each slice or when an item closes.
-- `PLAN.md` – research, design rules, component catalog, decisions, append-only slice log. Don't track status there.
-- `implementation-spec-*.md` – scope of each slice.
+- `Kentico.Xperience.*` NuGet and `@kentico/*` npm versions change only through the `update-xperience` skill, which also regenerates `examples/DancingGoat` from the matching project template.
+- `examples/DancingGoat` is template-generated. When you change it beyond demonstrating this repository's library (project references, settings, startup), record the change in `.claude/skills/update-xperience/references/dancinggoat-overlay.md` so updates keep it.
+- `examples/DancingGoat/AGENTS.md` has instructions for the sample app.
+- Library object types: module code name starts with `CMS.` so sites do not generate duplicate classes; generate them into `src/` with `scripts/Update-ObjectTypeClasses.ps1` (development mode, `--include`, `--namespace`, restores `partial`). DancingGoat's own classes stay in DancingGoat, generated without development mode. Names and commands: "Custom object types" in `docs/Contributing-Setup.md`.
+- `examples/DancingGoat/App_Data/CIRepository` (DancingGoat's objects and content): change it only through the running site or the management MCP, never by hand, and commit its changes with the code that needs them. Keep `CMSHashStringSalt` in `examples/DancingGoat/appsettings.json`; the repository's macro signatures depend on it. See "Continuous Integration repository" in `docs/Contributing-Setup.md`.
+- Run the sample with `aspire run` (`examples/AppHost`); the `aspire` MCP server lists resources, shows logs, and restarts them. Pick the run mode per invocation:
+  - Plain `aspire run` when working alone: DancingGoat goes stale after edits; `aspire resource dancinggoat rebuild` refreshes it.
+  - Watch when the user is testing alongside: `$env:features__defaultWatchEnabled = 'true'; aspire run` runs `dotnet watch --non-interactive`, so edits hot-reload and rude edits restart DancingGoat. The watcher owns builds and locks output; read build errors from the resource console logs.
+  - Aspire settings files override the env var, so keep `features.defaultWatchEnabled` out of `aspire.config.json` and `~/.aspire`.
+- Update Aspire with `aspire update --self` (CLI), then `aspire update` (or the grouped dependabot PR); keep every `Aspire.Hosting.*` version in `Directory.Packages.props` and `sdk.version` in `aspire.config.json` on the same version.
 
-## Dancing Goat sample
+## Planning docs (`.agent-resources/<feature>/`)
 
-These instructions apply to `examples/DancingGoat/`.
+Each feature gets its own folder, `.agent-resources/<feature>/` (kebab-case name). Write all agent plans, research, and implementation specs for that feature there, not elsewhere in the repo. Before working on an existing feature, read its `STATUS.md`.
 
-### Project overview
-
-- **Name:** Dancing Goat
-- **Stack:** ASP.NET Core MVC, Xperience by Kentico, Tailwind CSS + esbuild frontend pipeline
-- **Purpose:** Sample specialty-coffee website and store demonstrating content management, Page Builder, email marketing, and digital commerce.
-- The site URL is in `examples/DancingGoat/Properties/launchSettings.json`; the administration UI is at `/admin`.
-
-### Repository layout
-
-| Path | Contents |
-| --- | --- |
-| `examples/DancingGoat/Components/` | Page Builder widgets, sections, inline editors, form sections, and view components |
-| `examples/DancingGoat/AdminComponents/` | Admin UI customizations, excluded from live-site-only deployments |
-| `examples/DancingGoat/Controllers/` | MVC controllers for content pages, store, account, and checkout |
-| `examples/DancingGoat/Models/` | Content type models; `*.generated.cs` files are generated and must not be edited |
-| `examples/DancingGoat/Views/` | Razor views and layouts |
-| `examples/DancingGoat/EmailComponents/` | Email Builder components |
-| `examples/DancingGoat/Helpers/` | Tag helpers, generators, and utilities |
-| `examples/DancingGoat/Styles/` | Stylesheet sources; top-level files are bundle entry points and shared building blocks are in `partials/` |
-| `examples/DancingGoat/wwwroot/Content/Styles/` | Compiled CSS; never edit directly |
-| `examples/DancingGoat/wwwroot/Content/Fonts/` | Self-hosted fonts; do not use font CDNs |
-| `examples/DancingGoat/Tools/` | Tailwind CSS and component bundle build scripts |
-
-### Useful commands
-
-Run commands from `examples/DancingGoat/`.
-
-| Task | Command |
-| --- | --- |
-| Run site | `dotnet run` |
-| Build | `dotnet build` |
-| Install frontend dependencies | `npm install` |
-| Recompile styles | `npm run build:css` |
-| Recompile styles on change | `npm run watch:css` |
-| Rebuild component bundles | `npm run build:bundles` |
-| Recompile styles and bundles | `npm run build` |
-| Accessibility scan | `npm run a11y -- <url> [<url> ...]` |
-
-### Content changes
-
-When changing the Dancing Goat content model, regenerate code files with `dotnet run -- --kxp-codegen` (see [Xperience code generation docs](https://docs.kentico.com/documentation/developers-and-admins/api/generate-code-files-for-system-objects)).
-
-### Coding conventions
-
-- Never hand-edit `Models/**/*.generated.cs`; change the content type using the Management MCP and regenerate.
-- File names must match class names exactly, and files must end with one empty line.
-- Avoid unnecessary comments and regions.
-- Use `CMS.IO` instead of `System.IO` for file system operations.
-- Avoid complex, nested, or parameter-passing ternary expressions; use a variable instead.
-- Do not abbreviate identifiers or use contractions. Use underscores only in constants.
-- Constants use `ALL_CAPS_WITH_UNDERSCORES`; non-public fields use camelCase nouns or adjectives without an `m` prefix.
-- Collection properties use plural nouns, not `List` or `Collection` suffixes.
-
-### Kentico MCP servers
-
-Both servers are configured in the repository-root `.mcp.json`. The Management MCP URL and secret mirror the `ManagementApi` section of `examples/DancingGoat/appsettings.Development.json`.
-
-- **Kentico Docs MCP** (`kentico-docs-mcp`) is the primary source for Xperience APIs, configuration, and usage.
-- **Kentico Management MCP** (`xperience-management-mcp`) works with content in the running local instance.
-
-### Validation
-
-- Build the project after changes.
-- After changes under `Styles/`, rebuild styles, verify the compiled CSS, and commit the updated CSS.
-- Validate user-facing changes in a browser for content, layout, styling, and localization.
-- After view, layout, or widget changes, run `npm run a11y -- <url>` against affected pages; the site must be running.
+- `STATUS.md` – single source for the feature's current state (components, open checks, pending decisions). Update after each slice or when an item closes.
+- `PLAN.md` – the feature's research, design rules, component catalog, decisions, append-only slice log. Don't track status there.
+- `implementation-spec-<n>.md` – scope of slice `<n>` of the feature.
