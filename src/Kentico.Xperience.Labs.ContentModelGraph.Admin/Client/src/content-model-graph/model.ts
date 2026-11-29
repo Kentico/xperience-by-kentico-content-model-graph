@@ -10,12 +10,7 @@ export type NodeKind =
   | "systemObjectType";
 
 export type SystemObjectTypeGroup =
-  | "CMS"
-  | "EmailLibrary"
-  | "OM"
-  | "Commerce"
-  | "AIRA"
-  | "Other";
+  "CMS" | "EmailLibrary" | "OM" | "Commerce" | "AIRA" | "Other";
 
 export type EdgeKind =
   | "schemaAssignment"
@@ -58,11 +53,11 @@ export interface GraphDataDto {
   readonly focalNodeId?: string | null;
 }
 
-export const nodeKinds: ReadonlyArray<{
+export const nodeKinds: readonly {
   kind: NodeKind;
   label: string;
   color: string;
-}> = [
+}[] = [
   { kind: "website", label: "Page content types", color: "#3d5dff" },
   { kind: "reusable", label: "Reusable content types", color: "#007d72" },
   { kind: "email", label: "Email content types", color: "#9e6200" },
@@ -74,10 +69,10 @@ export const nodeKinds: ReadonlyArray<{
   { kind: "systemObjectType", label: "System object types", color: "#8c8c8c" },
 ];
 
-export const systemObjectTypeGroups: ReadonlyArray<{
+export const systemObjectTypeGroups: readonly {
   group: SystemObjectTypeGroup;
   label: string;
-}> = [
+}[] = [
   { group: "CMS", label: "CMS" },
   { group: "EmailLibrary", label: "Emails" },
   { group: "OM", label: "Marketing" },
@@ -86,12 +81,12 @@ export const systemObjectTypeGroups: ReadonlyArray<{
   { group: "Other", label: "Other" },
 ];
 
-export const edgeKinds: ReadonlyArray<{
+export const edgeKinds: readonly {
   kind: EdgeKind;
   label: string;
   color: string;
   dashed: boolean;
-}> = [
+}[] = [
   {
     kind: "schemaAssignment",
     label: "Schema assignment",

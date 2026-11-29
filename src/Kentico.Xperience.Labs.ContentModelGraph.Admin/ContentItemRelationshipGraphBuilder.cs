@@ -271,7 +271,8 @@ public sealed class ContentItemRelationshipGraphBuilder(
                 nameof(BizFormInfo.FormID),
                 nameof(BizFormInfo.FormGUID),
                 nameof(BizFormInfo.FormName),
-                nameof(BizFormInfo.FormDisplayName))
+                nameof(BizFormInfo.FormDisplayName),
+                nameof(BizFormInfo.FormWorkspaceID))
             .WhereEquals(nameof(BizFormInfo.FormID), formId)
             .GetEnumerableTypedResultAsync())
             .FirstOrDefault();
@@ -488,7 +489,9 @@ public sealed class ContentItemRelationshipGraphBuilder(
             ContentTypeDisplayName = "Form",
             ContentTypeCodeName = "form",
             Kind = GraphNodeKind.FORMS,
-            AdminUrl = GetApplicationLink(applications.Forms, () => GetFormAdminUrl(pageLinkGenerator, form.FormID))
+            AdminUrl = GetApplicationLink(
+                applications.Forms.CanOpen(form.FormWorkspaceID),
+                () => GetFormAdminUrl(pageLinkGenerator, new FormLocation(form.FormID, form.FormWorkspaceID)))
         };
 
     /// <summary>
@@ -1106,7 +1109,8 @@ public sealed class ContentItemRelationshipGraphBuilder(
                 nameof(BizFormInfo.FormID),
                 nameof(BizFormInfo.FormGUID),
                 nameof(BizFormInfo.FormName),
-                nameof(BizFormInfo.FormDisplayName))
+                nameof(BizFormInfo.FormDisplayName),
+                nameof(BizFormInfo.FormWorkspaceID))
             .WhereIn(nameof(BizFormInfo.FormName), codeNames)
             .GetEnumerableTypedResultAsync())
             .GroupBy(form => form.FormName, StringComparer.OrdinalIgnoreCase)
@@ -1139,11 +1143,16 @@ public sealed class ContentItemRelationshipGraphBuilder(
     /// The administration link to a form, which is its builder in the Forms application. Static and shared
     /// with the content model graph rather than copied there: that graph reaches the same page from a form
     /// class instead of a form, but it is the same page, and one definition keeps the two from drifting
-    /// apart. Governed by <see cref="GraphApplicationAccess.Forms" /> at every call site.
+    /// apart. Governed by <see cref="GraphApplicationAccess.Forms" /> at every call site. The form's workspace
+    /// is part of the path since Xperience 31.11.0; the link generator throws without it.
     /// </summary>
-    internal static string GetFormAdminUrl(IPageLinkGenerator pageLinkGenerator, int formId) =>
+    internal static string GetFormAdminUrl(IPageLinkGenerator pageLinkGenerator, FormLocation form) =>
         AdminUrlHelper.EnsureAdminPrefix(pageLinkGenerator.GetPath<DigitalMarketingUIPages.FormBuilderTab>(
-            new PageParameterValues { { typeof(DigitalMarketingUIPages.FormEditSection), formId } }));
+            new PageParameterValues
+            {
+                { typeof(DigitalMarketingUIPages.FormsWorkspace), form.WorkspaceId },
+                { typeof(DigitalMarketingUIPages.FormEditSection), form.FormId }
+            }));
 
     /// <summary>
     /// Resolves administration URLs for taxonomy tags. <see cref="ITaxonomyRetriever"/> returns tags keyed by

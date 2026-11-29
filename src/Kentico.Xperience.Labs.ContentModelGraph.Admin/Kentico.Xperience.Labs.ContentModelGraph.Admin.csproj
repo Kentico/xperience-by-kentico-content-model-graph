@@ -1,16 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <Title>Xperience by Kentico: Content Model Graph</Title>
-    <Description>Visualizes Xperience content types, reusable field schemas, taxonomies, forms, and object type relationships in the administration.</Description>
     <AdminOrgName>kentico</AdminOrgName>
+    <Product>Xperience by Kentico Labs: Content Model Graph administration</Product>
+    <Title>$(Product)</Title>
+    <Description>Visualizes Xperience content types, reusable field schemas, taxonomies, forms, and object type relationships in the administration.</Description>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Requires that npm run build or npm run build:dev was executed before the Debug .NET build. -->
+    <!-- Requires that npm run build or npm run build:dev was executed _before_ the .NET build -->
     <AdminClientPath Include="Client\dist\**" Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
       <ProjectName>xperience-labs-content-model-graph-admin</ProjectName>
     </AdminClientPath>
@@ -25,7 +22,6 @@
   <Target Name="NpmInstall" BeforeTargets="NpmBuildClient" Condition=" '$(Configuration)|$(Platform)' != 'Debug|AnyCPU' ">
     <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(MSBuildProjectDirectory)\Client" />
   </Target>
-
   <Target Name="NpmBuildClient" BeforeTargets="BeforeBuild" Condition=" '$(Configuration)|$(Platform)' != 'Debug|AnyCPU' ">
     <Exec Command="npm run build" WorkingDirectory="$(MSBuildProjectDirectory)\Client" />
 
@@ -47,5 +43,4 @@
   <ItemGroup>
     <PackageReference Include="Kentico.Xperience.Admin" />
   </ItemGroup>
-
 </Project>

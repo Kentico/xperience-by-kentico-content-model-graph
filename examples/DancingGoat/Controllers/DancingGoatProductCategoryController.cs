@@ -30,6 +30,8 @@ namespace DancingGoat.Controllers
         private readonly ProductRepository productRepository;
         private readonly CalculationService calculationService;
         private readonly FreeShippingEligibilityService freeShippingEligibilityService;
+        private readonly CartItemDiscountEligibilityService cartItemDiscountEligibilityService;
+        private readonly FreeGiftEligibilityService freeGiftEligibilityService;
         private readonly ProductVariantsExtractor productVariantsExtractor;
 
         private const string PRODUCT_CATEGORY_FIELD_NAME = "ProductFieldCategory";
@@ -43,6 +45,8 @@ namespace DancingGoat.Controllers
             ProductRepository productRepository,
             CalculationService calculationService,
             FreeShippingEligibilityService freeShippingEligibilityService,
+            CartItemDiscountEligibilityService cartItemDiscountEligibilityService,
+            FreeGiftEligibilityService freeGiftEligibilityService,
             ProductVariantsExtractor productVariantsExtractor)
         {
             this.contentRetriever = contentRetriever;
@@ -52,6 +56,8 @@ namespace DancingGoat.Controllers
             this.productRepository = productRepository;
             this.calculationService = calculationService;
             this.freeShippingEligibilityService = freeShippingEligibilityService;
+            this.cartItemDiscountEligibilityService = cartItemDiscountEligibilityService;
+            this.freeGiftEligibilityService = freeGiftEligibilityService;
             this.productVariantsExtractor = productVariantsExtractor;
         }
 
@@ -83,7 +89,11 @@ namespace DancingGoat.Controllers
 
             var freeShippingProductIds = await freeShippingEligibilityService.GetFreeShippingEligibleProductIds(calculationResultItems, cancellationToken);
 
-            return View(ProductListingViewModel.GetViewModel(productCategoryPage, products, calculationResultItems, productPageUrls, productTagsTaxonomy, categoryMenu, languageName, productIdsWithVariants, productCategoriesTaxonomy, freeShippingProductIds));
+            var specialOfferProductIds = await cartItemDiscountEligibilityService.GetSpecialOfferProductIds(calculationResultItems, cancellationToken);
+
+            var freeGiftProductIds = await freeGiftEligibilityService.GetFreeGiftProductIds(calculationResultItems, cancellationToken);
+
+            return View(ProductListingViewModel.GetViewModel(productCategoryPage, products, calculationResultItems, productPageUrls, productTagsTaxonomy, categoryMenu, languageName, productIdsWithVariants, productCategoriesTaxonomy, freeShippingProductIds, specialOfferProductIds, freeGiftProductIds));
         }
     }
 }

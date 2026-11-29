@@ -50,7 +50,7 @@ public sealed class ContentModelGraphBuilder(
         AddSchemaTaxonomyEdges(definitions, schemaNames, taxonomyNames, edges);
         // Resolved for the whole graph in one query, before the loop, so that a form class can be linked to
         // its form without a query per node.
-        var formIdsByClassId = await GetFormIdsByClassId(classes, systemResources, applications.Forms);
+        var formsByClassId = await GetFormsByClassId(classes, systemResources, applications.Forms);
 
         foreach (var dataClass in classes)
         {
@@ -79,7 +79,7 @@ public sealed class ContentModelGraphBuilder(
                     dataClass.ClassResourceID,
                     dataClass.ClassType,
                     nodeKind,
-                    formIdsByClassId,
+                    formsByClassId,
                     applications),
                 Kind = nodeKind,
                 SystemObjectTypeGroup = ResolveSystemObjectTypeGroup(dataClass, systemResources),
@@ -604,8 +604,8 @@ public sealed class ContentModelGraphBuilder(
     /// <param name="nodeKind">
     /// The node kind <see cref="ResolveNodeKind" /> gave this class, which is what identifies a form class.
     /// </param>
-    /// <param name="formIdsByClassId">
-    /// The forms belonging to the graph's form classes, resolved once by <see cref="GetFormIdsByClassId" />.
+    /// <param name="formsByClassId">
+    /// The forms belonging to the graph's form classes, resolved once by <see cref="GetFormsByClassId" />.
     /// A form class with no form in it - the Forms application cannot address one - yields no link rather
     /// than a link that would not resolve.
     /// </param>
@@ -615,7 +615,7 @@ public sealed class ContentModelGraphBuilder(
         int classResourceId,
         string? classType,
         string nodeKind,
-        IReadOnlyDictionary<int, int> formIdsByClassId,
+        IReadOnlyDictionary<int, FormLocation> formsByClassId,
         GraphApplicationAccess applications)
     {
         if (string.Equals(classType, CLASS_TYPE_CONTENT, StringComparison.OrdinalIgnoreCase))
@@ -628,10 +628,11 @@ public sealed class ContentModelGraphBuilder(
 
         if (string.Equals(nodeKind, GraphNodeKind.FORMS, StringComparison.OrdinalIgnoreCase))
         {
-            return formIdsByClassId.TryGetValue(classId, out int formId)
+            return formsByClassId.TryGetValue(classId, out var form)
                 ? ContentModelGraphApplicationLinks.ForForm(
                     applications,
-                    () => ContentItemRelationshipGraphBuilder.GetFormAdminUrl(pageLinkGenerator, formId))
+                    form.WorkspaceId,
+                    () => ContentItemRelationshipGraphBuilder.GetFormAdminUrl(pageLinkGenerator, form))
                 : null;
         }
 
@@ -649,17 +650,17 @@ public sealed class ContentModelGraphBuilder(
     /// The form each of the graph's form classes belongs to. This graph is built from classes, while the
     /// Forms application addresses forms, so the link needs the inverse of the class lookup: one batched
     /// query over every form-kind class rather than a query per node, in the style of the relationships
-    /// graph's tag URLs. A user who cannot open the Forms application gets no map and the query is skipped -
+    /// graph's tag URLs. A user who cannot open any Forms workspace gets no map and the query is skipped -
     /// the form nodes keep their labels, just not their links.
     /// </summary>
-    private async Task<IReadOnlyDictionary<int, int>> GetFormIdsByClassId(
+    private async Task<IReadOnlyDictionary<int, FormLocation>> GetFormsByClassId(
         IEnumerable<DataClassInfo> classes,
         IDictionary<int, string> systemResources,
-        bool isFormsApplicationAccessible)
+        FormWorkspaceAccess formWorkspaces)
     {
-        if (!isFormsApplicationAccessible)
+        if (!formWorkspaces.CanOpenAny)
         {
-            return new Dictionary<int, int>();
+            return new Dictionary<int, FormLocation>();
         }
 
         int[] formClassIds = [.. classes
@@ -671,11 +672,11 @@ public sealed class ContentModelGraphBuilder(
             .Distinct()];
         if (formClassIds.Length == 0)
         {
-            return new Dictionary<int, int>();
+            return new Dictionary<int, FormLocation>();
         }
 
         var forms = await bizFormInfoProvider.Get()
-            .Columns(nameof(BizFormInfo.FormID), nameof(BizFormInfo.FormClassID))
+            .Columns(nameof(BizFormInfo.FormID), nameof(BizFormInfo.FormClassID), nameof(BizFormInfo.FormWorkspaceID))
             .WhereIn(nameof(BizFormInfo.FormClassID), formClassIds)
             .GetEnumerableTypedResultAsync();
 
@@ -683,7 +684,9 @@ public sealed class ContentModelGraphBuilder(
         // costing one node its link.
         return forms
             .GroupBy(form => form.FormClassID)
-            .ToDictionary(group => group.Key, group => group.First().FormID);
+            .ToDictionary(
+                group => group.Key,
+                group => new FormLocation(group.First().FormID, group.First().FormWorkspaceID));
     }
 
     internal string? GetTaxonomyAdminUrl(int taxonomyId, GraphApplicationAccess applications) =>
@@ -752,10 +755,10 @@ internal static class ContentModelGraphApplicationLinks
     /// <summary>
     /// A form class links to its form builder in the Forms application, where forms are authored - not to a
     /// class definition in Modules, which is where the "everything that is not a content type" branch used
-    /// to send it.
+    /// to send it. Forms permissions are granted per workspace, so the form's own workspace decides.
     /// </summary>
-    internal static string? ForForm(GraphApplicationAccess applications, Func<string> getAdminUrl) =>
-        ContentItemRelationshipGraphBuilder.GetApplicationLink(applications.Forms, getAdminUrl);
+    internal static string? ForForm(GraphApplicationAccess applications, int workspaceId, Func<string> getAdminUrl) =>
+        ContentItemRelationshipGraphBuilder.GetApplicationLink(applications.Forms.CanOpen(workspaceId), getAdminUrl);
 
     /// <summary>
     /// Every remaining class is an object type, edited in the Modules application. Access to the application

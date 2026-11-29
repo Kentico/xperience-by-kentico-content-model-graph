@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -17,10 +17,8 @@ using Kentico.Membership;
 using Kentico.OnlineMarketing.Web.Mvc;
 using Kentico.PageBuilder.Web.Mvc;
 using Kentico.Web.Mvc;
-using Kentico.Xperience.Mjml;
-#if !SEPARATED_ADMIN
 using Kentico.Xperience.Labs.ContentModelGraph.Admin;
-#endif
+using Kentico.Xperience.Mjml;
 
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -60,10 +58,6 @@ builder.Services.AddKentico(features =>
     features.UseCommerce();
 });
 
-#if !SEPARATED_ADMIN
-builder.Services.AddContentModelGraph();
-#endif
-
 builder.Services.Configure<RouteOptions>(options => options.LowercaseUrls = true);
 
 builder.Services.AddLocalization()
@@ -75,6 +69,7 @@ builder.Services.AddLocalization()
     });
 
 builder.Services.AddDancingGoatServices();
+builder.Services.AddContentModelGraph();
 builder.Services.AddSingleton<IEmailActivityTrackingEvaluator, EmailActivityTrackingEvaluator>();
 
 ConfigureEmailBuilder(builder.Services);
@@ -85,11 +80,13 @@ if (builder.Environment.IsDevelopment())
     builder.Services.Configure<UrlResolveOptions>(options => options.UseSSL = false);
 }
 
+builder.AddDancingGoatLocalEnvironment();
 builder.AddDancingGoatManagementApi();
 
 var app = builder.Build();
 
 app.InitKentico();
+
 
 app.UseStaticFiles();
 

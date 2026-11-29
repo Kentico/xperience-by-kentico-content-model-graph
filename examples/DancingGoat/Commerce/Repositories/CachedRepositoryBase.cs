@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -43,6 +42,7 @@ public abstract class CachedRepositoryBase
     /// Returns a cached result of the given <paramref name="loader"/>.
     /// Preview requests bypass the cache to always work with fresh data.
     /// The cache entry is invalidated when any info object of type <typeparamref name="TInfo"/> changes.
+    /// An empty result is cached as well, the entry is invalidated once the first info object is created.
     /// </summary>
     /// <typeparam name="TInfo">Type of the retrieved info objects.</typeparam>
     /// <param name="loader">Function loading the info objects when the cache entry is missing.</param>
@@ -61,11 +61,11 @@ public abstract class CachedRepositoryBase
 
         var cacheSettings = new CacheSettings(CACHE_EXPIRATION_MINUTES, [websiteChannelContext.WebsiteChannelName, .. cacheKeyParts]);
 
-        return await cache.LoadAsync(async (cacheSettings) =>
+        return await cache.LoadAsync(async (cacheSettings, token) =>
         {
-            var result = await loader(cancellationToken);
+            var result = await loader(token);
 
-            if (cacheSettings.Cached = result != null && result.Any())
+            if (cacheSettings.Cached = result != null)
             {
                 cacheSettings.CacheDependency = cacheDependencyBuilderFactory.Create()
                     .ForInfoObjects<TInfo>()
@@ -75,6 +75,6 @@ public abstract class CachedRepositoryBase
             }
 
             return result;
-        }, cacheSettings);
+        }, cacheSettings, cancellationToken);
     }
 }

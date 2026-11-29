@@ -29,6 +29,8 @@ namespace DancingGoat.Controllers
         private readonly IPreferredLanguageRetriever currentLanguageRetriever;
         private readonly CalculationService calculationService;
         private readonly FreeShippingEligibilityService freeShippingEligibilityService;
+        private readonly CartItemDiscountEligibilityService cartItemDiscountEligibilityService;
+        private readonly FreeGiftEligibilityService freeGiftEligibilityService;
 
 
         public DancingGoatProductDetailController(
@@ -38,7 +40,9 @@ namespace DancingGoat.Controllers
             TagRetriever tagRetriever,
             IPreferredLanguageRetriever currentLanguageRetriever,
             CalculationService calculationService,
-            FreeShippingEligibilityService freeShippingEligibilityService)
+            FreeShippingEligibilityService freeShippingEligibilityService,
+            CartItemDiscountEligibilityService cartItemDiscountEligibilityService,
+            FreeGiftEligibilityService freeGiftEligibilityService)
         {
             this.contentRetriever = contentRetriever;
             this.productParametersExtractor = productParametersExtractor;
@@ -47,6 +51,8 @@ namespace DancingGoat.Controllers
             this.currentLanguageRetriever = currentLanguageRetriever;
             this.calculationService = calculationService;
             this.freeShippingEligibilityService = freeShippingEligibilityService;
+            this.cartItemDiscountEligibilityService = cartItemDiscountEligibilityService;
+            this.freeGiftEligibilityService = freeGiftEligibilityService;
         }
 
 
@@ -89,9 +95,13 @@ namespace DancingGoat.Controllers
 
             var freeShippingPromotions = await freeShippingEligibilityService.GetFreeShippingPromotions(calculationResultItem, cancellationToken);
 
+            var cartItemDiscounts = await cartItemDiscountEligibilityService.GetCartItemDiscounts(calculationResultItem, cancellationToken);
+
+            var freeGiftPromotions = await freeGiftEligibilityService.GetFreeGiftPromotions(calculationResultItem, cancellationToken);
+
             ViewBag.Title = productItem.ProductFieldName;
 
-            return View(new ProductViewModel(productItem.ProductFieldName, productItem.ProductFieldDescription, productItem.ProductFieldImage.FirstOrDefault()?.ImageFile.Url, calculationResultItem.LineSubtotalAfterLineDiscount, productItem.ProductFieldPrice, appliedCandidate, tag, contentItemId, parameters, variantValues, (productItem as IProductSKU)?.ProductSKUCode, variantSkuCodes, isMerchandise, freeShippingPromotions)
+            return View(new ProductViewModel(productItem.ProductFieldName, productItem.ProductFieldDescription, productItem.ProductFieldImage.FirstOrDefault()?.ImageFile.Url, calculationResultItem.LineSubtotalAfterLineDiscount, productItem.ProductFieldPrice, appliedCandidate, tag, contentItemId, parameters, variantValues, (productItem as IProductSKU)?.ProductSKUCode, variantSkuCodes, isMerchandise, freeShippingPromotions, cartItemDiscounts, freeGiftPromotions)
             {
                 WebPage = productPage
             });

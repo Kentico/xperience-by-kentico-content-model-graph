@@ -161,7 +161,9 @@ const layout = (
 
   edges.forEach((edge) => {
     const { width, height } = estimateClassEdgeLabelSize(edge.data?.label);
-    const reserved = graph.edge(edge.source, edge.target);
+    // Undefined until the first label for this node pair is reserved
+    const reserved = graph.edge(edge.source, edge.target) as
+      Partial<{ width: number; height: number }> | undefined;
     const reservedWidth = reserved?.width ?? 0;
     const reservedHeight = reserved?.height ?? 0;
     const stacksDown = direction === "LR" || edge.source === edge.target;
@@ -395,16 +397,14 @@ const ContentModelGraph = ({
     setEdges(layoutedEdges);
   }, [layoutedNodes, layoutedEdges, setNodes, setEdges]);
 
-  const onFitView = useCallback(
-    () =>
-      fitView({
-        duration: 300,
-        padding: filtersExpanded
-          ? FIT_VIEW_PADDING_FILTERS_EXPANDED
-          : FIT_VIEW_PADDING,
-      }),
-    [fitView, filtersExpanded],
-  );
+  const onFitView = useCallback(() => {
+    void fitView({
+      duration: 300,
+      padding: filtersExpanded
+        ? FIT_VIEW_PADDING_FILTERS_EXPANDED
+        : FIT_VIEW_PADDING,
+    });
+  }, [fitView, filtersExpanded]);
 
   return (
     <div className="cmg-root">
@@ -431,7 +431,9 @@ const ContentModelGraph = ({
                   }
                   size={ButtonSize.XS}
                   color={ButtonColor.Quinary}
-                  onClick={() => setDirection(direction === "LR" ? "TB" : "LR")}
+                  onClick={() => {
+                    setDirection(direction === "LR" ? "TB" : "LR");
+                  }}
                 />
                 <Button
                   icon={showFieldNames ? "xp-eye-slash" : "xp-eye"}
@@ -441,7 +443,9 @@ const ContentModelGraph = ({
                   size={ButtonSize.XS}
                   color={ButtonColor.Quinary}
                   active={showFieldNames}
-                  onClick={() => setShowFieldNames((current) => !current)}
+                  onClick={() => {
+                    setShowFieldNames((current) => !current);
+                  }}
                 />
                 <Button
                   icon="xp-bullseye"
@@ -455,21 +459,27 @@ const ContentModelGraph = ({
                   title="Reset graph"
                   size={ButtonSize.XS}
                   color={ButtonColor.Quinary}
-                  onClick={() => resetGraph()}
+                  onClick={() => {
+                    void resetGraph();
+                  }}
                 />
                 <Button
                   icon="xp-arrow-down-line"
                   title="Export JSON"
                   size={ButtonSize.XS}
                   color={ButtonColor.Quinary}
-                  onClick={() => exportJson(data, assemblyName)}
+                  onClick={() => {
+                    exportJson(data, assemblyName);
+                  }}
                 />
                 <Button
                   icon="xp-broom"
                   title="Clear cache"
                   size={ButtonSize.XS}
                   color={ButtonColor.Quinary}
-                  onClick={() => clearCache()}
+                  onClick={() => {
+                    void clearCache();
+                  }}
                 />
               </div>
             </Panel>
@@ -487,7 +497,9 @@ const ContentModelGraph = ({
                   size={ButtonSize.XS}
                   color={ButtonColor.Quinary}
                   active={filtersExpanded}
-                  onClick={() => setFiltersExpanded((expanded) => !expanded)}
+                  onClick={() => {
+                    setFiltersExpanded((expanded) => !expanded);
+                  }}
                 />
               </div>
 
@@ -500,7 +512,9 @@ const ContentModelGraph = ({
                     placeholder="Highlight by name..."
                     value={search}
                     name="search"
-                    onChange={(event) => setSearch(event.target.value)}
+                    onChange={(event) => {
+                      setSearch(event.target.value);
+                    }}
                   />
 
                   <div className="cmg-filter-legend">
@@ -516,11 +530,11 @@ const ContentModelGraph = ({
                             type="button"
                             className={`cmg-filter${selected ? "" : " cmg-filter--off"}`}
                             aria-pressed={selected}
-                            onClick={() =>
+                            onClick={() => {
                               setVisibleNodeKinds((current) =>
                                 toggle(current, kind.kind),
-                              )
-                            }
+                              );
+                            }}
                           >
                             <span
                               className="cmg-swatch"
@@ -541,11 +555,11 @@ const ContentModelGraph = ({
                               type="button"
                               className={`cmg-filter cmg-filter--subfilter${selected ? "" : " cmg-filter--off"}`}
                               aria-pressed={selected}
-                              onClick={() =>
+                              onClick={() => {
                                 setVisibleSystemObjectTypeGroups((current) =>
                                   toggle(current, group.group),
-                                )
-                              }
+                                );
+                              }}
                             >
                               {group.label}
                             </button>
@@ -567,11 +581,11 @@ const ContentModelGraph = ({
                             type="button"
                             className={`cmg-filter${selected ? "" : " cmg-filter--off"}`}
                             aria-pressed={selected}
-                            onClick={() =>
+                            onClick={() => {
                               setVisibleEdgeKinds((current) =>
                                 toggle(current, kind.kind),
-                              )
-                            }
+                              );
+                            }}
                           >
                             <span
                               className="cmg-swatch"
@@ -619,7 +633,9 @@ const ContentModelGraph = ({
                 size={ButtonSize.XS}
                 color={ButtonColor.Quinary}
                 active={minimapExpanded}
-                onClick={() => setMinimapExpanded((expanded) => !expanded)}
+                onClick={() => {
+                  setMinimapExpanded((expanded) => !expanded);
+                }}
               />
             </Panel>
             <Controls />

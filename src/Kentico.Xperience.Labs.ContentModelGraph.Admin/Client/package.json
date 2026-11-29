@@ -6,14 +6,21 @@
   "scripts": {
     "start": "webpack serve --mode development",
     "build:dev": "webpack --mode development",
-    "build": "webpack --mode=production",
+    "build": "webpack --mode production",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings=0",
+    "lint:fix": "eslint --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON \"src/**/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=26"
   },
   "dependencies": {
     "@dagrejs/dagre": "1.1.5",
-    "@kentico/xperience-admin-base": "31.9.2",
-    "@kentico/xperience-admin-components": "31.9.2",
+    "@kentico/xperience-admin-base": "31.11.0",
+    "@kentico/xperience-admin-components": "31.11.0",
     "@xyflow/react": "12.12.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"
@@ -24,13 +31,19 @@
     "@babel/preset-env": "7.29.7",
     "@babel/preset-react": "7.29.7",
     "@babel/preset-typescript": "7.29.7",
-    "@kentico/xperience-webpack-config": "31.9.2",
+    "@eslint/js": "10.0.1",
+    "@kentico/xperience-webpack-config": "31.11.0",
     "@types/react": "18.3.31",
     "@types/react-dom": "18.3.7",
     "babel-loader": "10.1.1",
     "css-loader": "7.1.5",
+    "eslint": "10.15.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "prettier": "3.10.1",
     "style-loader": "4.0.0",
-    "typescript": "7.0.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.73.0",
     "webpack": "5.112.0",
     "webpack-cli": "7.2.3",
     "webpack-dev-server": "6.0.0"
@@ -43,9 +56,6 @@
     }
   },
   "packageManager": "npm@11.16.0",
-  "engines": {
-    "node": ">=24"
-  },
   "browserslist": [
     "> .2% and last 3 versions",
     "not op_mini all",

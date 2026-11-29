@@ -1,17 +1,14 @@
-﻿# Severity levels of analyzers https://docs.microsoft.com/en-us/visualstudio/code-quality/roslyn-analyzers-overview?view=vs-2019#severity-levels-of-analyzers
+# Severity levels of analyzers https://docs.microsoft.com/en-us/visualstudio/code-quality/roslyn-analyzers-overview?view=vs-2019#severity-levels-of-analyzers
 
 root = true
 
-# Line endings are settled by .gitattributes (* text=auto eol=lf), so no local
-# core.autocrlf setting is needed - or wanted, since a CRLF working tree fails
-# the dotnet format check CI gates on.
+[*]
+end_of_line = lf
+insert_final_newline = true
 
 [*.cs]
-charset                                                                   = utf-8
-end_of_line                                                               = lf
 indent_size                                                               = 4
 indent_style                                                              = space
-insert_final_newline                                                      = true
 
 # Formatting Rules
 

@@ -5,7 +5,7 @@
 Add the package to the Xperience ASP.NET Core application:
 
 ```powershell
-dotnet add package Kentico.Xperience.Labs.ContentModelGraph.Admin --version 2.0.0
+dotnet add package Kentico.Xperience.Labs.ContentModelGraph.Admin --version 3.0.0
 ```
 
 Register the library services in `Program.cs` before `builder.Build()`:
@@ -55,7 +55,7 @@ Relationships are read from:
 - Content item reference fields on each item's latest version. When multiple language variants contain the same incoming reference, the current language is preferred.
 - Page Builder configuration - widget, section, and page template properties - including personalization variants, which are otherwise invisible until that variant is selected in the builder. Edge labels name the source kind (`Widget:`, `Section:`, `Template:`) and the variant; the label tooltip shows the full Page Builder path. Each reference is placed by the field or builder property Xperience recorded it for, so references from values the graph cannot parse - rich text links, or custom components with their own reference extractor - are labelled too. Email Builder configuration is read the same way.
 - Taxonomy fields. Selected tags are drawn as terminal nodes that link to the tag in the administration.
-- Forms embedded by the Form Widget. Forms are drawn as terminal nodes that link to the form.
+- Forms embedded by the Form Widget. Forms are drawn as terminal nodes that link to the form. The link is shown only to users with the Forms `View` permission in the form's workspace.
 
 A form's own **Content graph (Labs)** page reverses the last of these: it shows the content items whose Page Builder configuration embeds the form, read in the default content language. The graph is capped, and reports the total when it shows only part of it. Forms rendered directly from view code, or referenced by submission notifications, campaigns, and automation processes, are not tracked and do not appear.
 
@@ -63,43 +63,6 @@ Items deleted after the graph was drawn render as **missing** nodes: the metadat
 
 Each item in the graph is checked against the surface it lives on: reusable items use the Content hub workspace `View` permission, web pages use the website channel application permissions together with the web page `Read` ACL, and emails and headless items use their channel application `View` permission. Administrators see everything. Items the current user cannot view are still drawn, so the relationship stays visible, but they offer no links and cannot be expanded. Display names prefer the current language and fall back to another available display name, then the item code name.
 
-## Client Development
+## Contributing
 
-Install dependencies and run the development server:
-
-```powershell
-npm install --prefix .\src\Kentico.Xperience.Labs.ContentModelGraph.Admin\Client
-npm run start --prefix .\src\Kentico.Xperience.Labs.ContentModelGraph.Admin\Client
-```
-
-Configure the host application's user secrets:
-
-```json
-{
-  "CMSAdminClientModuleSettings": {
-    "kentico-xperience-labs-content-model-graph-admin": {
-      "Mode": "Proxy",
-      "Port": 3009
-    }
-  }
-}
-```
-
-For normal builds and deployments, use embedded mode:
-
-```json
-{
-  "CMSAdminClientModuleSettings": {
-    "kentico-xperience-labs-content-model-graph-admin": {
-      "Mode": "Embedded"
-    }
-  }
-}
-```
-
-Build the production client before building or packing the library:
-
-```powershell
-npm run build --prefix .\src\Kentico.Xperience.Labs.ContentModelGraph.Admin\Client
-dotnet build .\Kentico.Xperience.Labs.ContentModelGraph.slnx
-```
+To work on the admin client or run the example locally, see [Contributing Setup](./Contributing-Setup.md).

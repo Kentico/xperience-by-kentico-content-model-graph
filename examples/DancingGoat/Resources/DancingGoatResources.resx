@@ -117,6 +117,18 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="dancinggoat.aidisclosure.aigenerated.caption" xml:space="preserve">
+    <value>AI generated this content.</value>
+  </data>
+  <data name="dancinggoat.aidisclosure.aigenerated.label" xml:space="preserve">
+    <value>AI generated</value>
+  </data>
+  <data name="dancinggoat.aidisclosure.aimodified.caption" xml:space="preserve">
+    <value>Our editors wrote this content and edited it with AI.</value>
+  </data>
+  <data name="dancinggoat.aidisclosure.aimodified.label" xml:space="preserve">
+    <value>AI modified</value>
+  </data>
   <data name="dancinggoat.articleswidget.articlessection.label" xml:space="preserve">
     <value>Articles section</value>
   </data>
@@ -140,6 +152,12 @@
   </data>
   <data name="dancinggoat.articlewithsidebartemplate.title" xml:space="preserve">
     <value>Article detail with sidebar</value>
+  </data>
+  <data name="dancinggoat.automaticfreegiftpromotionrule.freegift.label" xml:space="preserve">
+    <value>Free gift</value>
+  </data>
+  <data name="dancinggoat.automaticfreegiftpromotionrule.name" xml:space="preserve">
+    <value>Free gift added automatically</value>
   </data>
   <data name="dancinggoat.automation.sendnotification.description" xml:space="preserve">
     <value>Example of a custom step that sends an email notification ("Automation process notification") to administration users with a selected role.</value>
@@ -228,6 +246,36 @@
   <data name="dancinggoat.cardwidget.title" xml:space="preserve">
     <value>Card</value>
   </data>
+  <data name="dancinggoat.cartitempromotionrule.productcategories.label" xml:space="preserve">
+    <value>Product categories</value>
+  </data>
+  <data name="dancinggoat.cartitempromotionrule.products.label" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="dancinggoat.cartitempromotionrule.producttags.label" xml:space="preserve">
+    <value>Product tags</value>
+  </data>
+  <data name="dancinggoat.cartitempromotionrule.sample.name" xml:space="preserve">
+    <value>Sample cart item promotion rule</value>
+  </data>
+  <data name="dancinggoat.cartitempromotionrule.scope.explanation" xml:space="preserve">
+    <value>Use Scope to limit which products count toward the minimum requirement.</value>
+  </data>
+  <data name="dancinggoat.cartitempromotionrule.scope.label" xml:space="preserve">
+    <value>Scope</value>
+  </data>
+  <data name="dancinggoat.cartitempromotionrule.scope.options.anyproduct" xml:space="preserve">
+    <value>Any product</value>
+  </data>
+  <data name="dancinggoat.cartitempromotionrule.scope.options.categories" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="dancinggoat.cartitempromotionrule.scope.options.products" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="dancinggoat.cartitempromotionrule.scope.options.tags" xml:space="preserve">
+    <value>Tags</value>
+  </data>
   <data name="dancinggoat.catalogpromotionrule.productcategories.label" xml:space="preserve">
     <value>Product categories</value>
   </data>
@@ -254,6 +302,12 @@
   </data>
   <data name="dancinggoat.catalogpromotionrule.valueandscope" xml:space="preserve">
     <value>Promotion value and scope</value>
+  </data>
+  <data name="dancinggoat.chosenfreegiftpromotionrule.freegifts.label" xml:space="preserve">
+    <value>Free gifts to choose from</value>
+  </data>
+  <data name="dancinggoat.chosenfreegiftpromotionrule.name" xml:space="preserve">
+    <value>Free gift chosen by customer</value>
   </data>
   <data name="dancinggoat.ctabuttonwidget.description" xml:space="preserve">
     <value>Call to action button with configurable target page.</value>
@@ -299,6 +353,33 @@
   </data>
   <data name="dancinggoat.formvalidationrule.uniquesku.name" xml:space="preserve">
     <value>Unique SKU value</value>
+  </data>
+  <data name="dancinggoat.freegiftpromotionrule.productcategories.label" xml:space="preserve">
+    <value>Product categories</value>
+  </data>
+  <data name="dancinggoat.freegiftpromotionrule.products.label" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="dancinggoat.freegiftpromotionrule.producttags.label" xml:space="preserve">
+    <value>Product tags</value>
+  </data>
+  <data name="dancinggoat.freegiftpromotionrule.scope.explanation" xml:space="preserve">
+    <value>Use Scope to limit which products count toward the minimum requirement.</value>
+  </data>
+  <data name="dancinggoat.freegiftpromotionrule.scope.label" xml:space="preserve">
+    <value>Scope</value>
+  </data>
+  <data name="dancinggoat.freegiftpromotionrule.scope.options.anyproduct" xml:space="preserve">
+    <value>Any product</value>
+  </data>
+  <data name="dancinggoat.freegiftpromotionrule.scope.options.categories" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="dancinggoat.freegiftpromotionrule.scope.options.products" xml:space="preserve">
+    <value>Specific products</value>
+  </data>
+  <data name="dancinggoat.freegiftpromotionrule.scope.options.tags" xml:space="preserve">
+    <value>Tags</value>
   </data>
   <data name="dancinggoat.freeshippingpromotionrule.productcategories.label" xml:space="preserve">
     <value>Product categories</value>
@@ -413,6 +494,24 @@
   </data>
   <data name="dancinggoat.isinccontactgroup.title" xml:space="preserve">
     <value>Is in contact group</value>
+  </data>
+  <data name="dancinggoat.keytakeawayswidget.description" xml:space="preserve">
+    <value>Displays a short summary of the article's main points.</value>
+  </data>
+  <data name="dancinggoat.keytakeawayswidget.empty" xml:space="preserve">
+    <value>Add the takeaways in the widget properties.</value>
+  </data>
+  <data name="dancinggoat.keytakeawayswidget.heading.label" xml:space="preserve">
+    <value>Heading</value>
+  </data>
+  <data name="dancinggoat.keytakeawayswidget.text.explanationtext" xml:space="preserve">
+    <value>Write each takeaway on its own line.</value>
+  </data>
+  <data name="dancinggoat.keytakeawayswidget.text.label" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="dancinggoat.keytakeawayswidget.title" xml:space="preserve">
+    <value>Key takeaways</value>
   </data>
   <data name="dancinggoat.landingpagesinglecolumn.headercolor.label" xml:space="preserve">
     <value>Background color of header</value>

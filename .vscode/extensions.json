@@ -3,7 +3,8 @@
     "ms-dotnettools.csdevkit",
     "editorconfig.editorconfig",
     "davidanson.vscode-markdownlint",
-    "esbenp.prettier-vscode",
-    "ms-azure-devops.azure-pipelines"
+    "ms-azure-devops.azure-pipelines",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode"
   ]
 }

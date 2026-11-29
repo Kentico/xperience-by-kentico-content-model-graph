@@ -7,7 +7,7 @@ using CMS.Membership;
 namespace Samples.DancingGoat
 {
     /// <summary>
-    /// Class responsible for retrieving members's personal data.
+    /// Class responsible for retrieving members's personal data. 
     /// </summary>
     internal class SampleMemberDataCollectorCore
     {

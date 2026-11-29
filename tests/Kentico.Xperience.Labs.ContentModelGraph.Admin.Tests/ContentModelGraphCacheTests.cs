@@ -14,7 +14,7 @@ public class ContentModelGraphCacheTests
         {
             foreach (bool taxonomy in new[] { true, false })
             {
-                foreach (bool forms in new[] { true, false })
+                foreach (var forms in new[] { FormWorkspaceAccess.All, FormWorkspaceAccess.None })
                 {
                     foreach (bool modules in new[] { true, false })
                     {
@@ -47,13 +47,13 @@ public class ContentModelGraphCacheTests
     // only in Modules access must not share the object type links the other may not follow.
     [Test]
     public void GetItemNameParts_SeparatesUsersWhoDifferOnlyInModulesAccess() => Assert.That(
-        GetCacheItemName(new GraphApplicationAccess(ContentTypes: true, Taxonomy: true, Forms: true, Modules: false)),
+        GetCacheItemName(new GraphApplicationAccess(ContentTypes: true, Taxonomy: true, Forms: FormWorkspaceAccess.All, Modules: false)),
         Is.Not.EqualTo(GetCacheItemName(GraphApplicationAccess.All)));
 
     [Test]
     public void GetItemNameParts_GivesUsersWithTheSameAccessTheSameCacheEntry() => Assert.That(
-        GetCacheItemName(new GraphApplicationAccess(ContentTypes: true, Taxonomy: false, Forms: true, Modules: false)),
-        Is.EqualTo(GetCacheItemName(new GraphApplicationAccess(ContentTypes: true, Taxonomy: false, Forms: true, Modules: false))));
+        GetCacheItemName(new GraphApplicationAccess(ContentTypes: true, Taxonomy: false, Forms: FormWorkspaceAccess.All, Modules: false)),
+        Is.EqualTo(GetCacheItemName(new GraphApplicationAccess(ContentTypes: true, Taxonomy: false, Forms: FormWorkspaceAccess.All, Modules: false))));
 
     // An administrator sees every link. Nobody with a denial anywhere may land on that entry.
     [Test]
@@ -65,6 +65,21 @@ public class ContentModelGraphCacheTests
             .Select(GetCacheItemName)];
 
         Assert.That(denied, Has.No.Member(administrator));
+    }
+
+    // Forms access is a set of workspaces, so users who may open different workspaces must not share links,
+    // while the same workspaces - in whatever order the evaluator found them - share one entry.
+    [Test]
+    public void GetItemNameParts_SeparatesUsersWhoDifferInFormWorkspaces()
+    {
+        static string GetName(FormWorkspaceAccess forms) => GetCacheItemName(GraphApplicationAccess.All with { Forms = forms });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(GetName(FormWorkspaceAccess.For([1])), Is.Not.EqualTo(GetName(FormWorkspaceAccess.For([2]))));
+            Assert.That(GetName(FormWorkspaceAccess.For([1, 2])), Is.Not.EqualTo(GetName(FormWorkspaceAccess.All)));
+            Assert.That(GetName(FormWorkspaceAccess.For([2, 1])), Is.EqualTo(GetName(FormWorkspaceAccess.For([1, 2]))));
+        });
     }
 
     // Every variant hangs off the one dependency key, so "Clear cache" clears all of them rather than the

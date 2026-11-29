@@ -10,19 +10,19 @@ namespace Kentico.Xperience.Labs.ContentModelGraph.Admin.Tests;
 public class ContentModelGraphApplicationLinksTests
 {
     private static readonly GraphApplicationAccess contentTypesDenied =
-        new(ContentTypes: false, Taxonomy: true, Forms: true, Modules: true);
+        new(ContentTypes: false, Taxonomy: true, Forms: FormWorkspaceAccess.All, Modules: true);
 
     private static readonly GraphApplicationAccess taxonomyDenied =
-        new(ContentTypes: true, Taxonomy: false, Forms: true, Modules: true);
+        new(ContentTypes: true, Taxonomy: false, Forms: FormWorkspaceAccess.All, Modules: true);
 
     private static readonly GraphApplicationAccess formsDenied =
-        new(ContentTypes: true, Taxonomy: true, Forms: false, Modules: true);
+        new(ContentTypes: true, Taxonomy: true, Forms: FormWorkspaceAccess.None, Modules: true);
 
     private static readonly GraphApplicationAccess modulesDenied =
-        new(ContentTypes: true, Taxonomy: true, Forms: true, Modules: false);
+        new(ContentTypes: true, Taxonomy: true, Forms: FormWorkspaceAccess.All, Modules: false);
 
     /// <summary>The lookup found no form for any class - what a graph with no forms in it produces.</summary>
-    private static readonly IReadOnlyDictionary<int, int> noForms = new Dictionary<int, int>();
+    private static readonly IReadOnlyDictionary<int, FormLocation> noForms = new Dictionary<int, FormLocation>();
 
     [Test]
     public void ForContentType_WithAccessToTheContentTypesApplication_KeepsTheLink() =>
@@ -67,12 +67,30 @@ public class ContentModelGraphApplicationLinksTests
     public void ForForm_IsGovernedByTheFormsApplication() => Assert.Multiple(() =>
     {
         Assert.That(
-            ContentModelGraphApplicationLinks.ForForm(modulesDenied, () => "/admin/forms/list/2/builder"),
-            Is.EqualTo("/admin/forms/list/2/builder"));
+            ContentModelGraphApplicationLinks.ForForm(modulesDenied, 1, () => "/admin/forms/1/list/2/builder"),
+            Is.EqualTo("/admin/forms/1/list/2/builder"));
         Assert.That(
-            ContentModelGraphApplicationLinks.ForForm(formsDenied, () => "/admin/forms/list/2/builder"),
+            ContentModelGraphApplicationLinks.ForForm(formsDenied, 1, () => "/admin/forms/1/list/2/builder"),
             Is.Null);
     });
+
+    // Forms permissions are granted per workspace: a user who may open one workspace gets links to its forms
+    // only, not to the forms of the other workspaces.
+    [Test]
+    public void ForForm_IsGovernedByTheWorkspaceOfTheForm()
+    {
+        var applications = GraphApplicationAccess.All with { Forms = FormWorkspaceAccess.For([1]) };
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(
+                ContentModelGraphApplicationLinks.ForForm(applications, 1, () => "/admin/forms/1/list/2/builder"),
+                Is.EqualTo("/admin/forms/1/list/2/builder"));
+            Assert.That(
+                ContentModelGraphApplicationLinks.ForForm(applications, 3, () => "/admin/forms/3/list/4/builder"),
+                Is.Null);
+        });
+    }
 
     [Test]
     public void ForObjectType_IsGovernedByTheModulesApplication() => Assert.Multiple(() =>
@@ -101,7 +119,7 @@ public class ContentModelGraphApplicationLinksTests
             Assert.That(ContentModelGraphApplicationLinks.ForContentType(contentTypesDenied, Build), Is.Null);
             Assert.That(ContentModelGraphApplicationLinks.ForReusableFieldSchema(contentTypesDenied, Build), Is.Null);
             Assert.That(ContentModelGraphApplicationLinks.ForTaxonomy(taxonomyDenied, Build), Is.Null);
-            Assert.That(ContentModelGraphApplicationLinks.ForForm(formsDenied, Build), Is.Null);
+            Assert.That(ContentModelGraphApplicationLinks.ForForm(formsDenied, 1, Build), Is.Null);
             Assert.That(ContentModelGraphApplicationLinks.ForObjectType(modulesDenied, Build), Is.Null);
             Assert.That(builds, Is.Zero);
         });
@@ -154,7 +172,7 @@ public class ContentModelGraphApplicationLinksTests
                 classResourceId: 4,
                 classType: "Form",
                 GraphNodeKind.FORMS,
-                new Dictionary<int, int> { [9] = 2 },
+                new Dictionary<int, FormLocation> { [9] = new(FormId: 2, WorkspaceId: 1) },
                 formsDenied),
             Is.Null);
     }

@@ -4,15 +4,13 @@ This project implements a company website of a fictional coffee shop franchise t
 
 ## Installation and setup
 
-Follow the [Xperience installation documentation](https://docs.kentico.com/documentation/developers-and-admins/installation) for installation and configuration instructions.
+Follow the instructions in the [Installation](https://docs.xperience.io/x/DQKQC) documentation to troubleshoot any installation or configuration issues.
 
 ## AI-assisted development
 
-The repository root contains the agent instructions (`AGENTS.md`) and MCP server configuration (`.mcp.json`). This sample also includes a design-guidance skill for AI coding assistants.
+The project is set up for AI coding assistants: agent instructions (`AGENTS.md`), a design-guidance skill (`.claude/skills/design-conventions` at the repository root), and the Kentico [Documentation MCP](https://docs.kentico.com/x/mcp_server_xp) and [Management MCP](https://docs.kentico.com/x/management_api_xp) servers configured in the repository root `.mcp.json`.
 
-The Kentico [Documentation MCP](https://docs.kentico.com/x/mcp_server_xp) and [Management MCP](https://docs.kentico.com/x/management_api_xp) servers are configured in the root `.mcp.json`.
-
-To learn more about Kentico's suite of AI development tools, see the [KentiCopilot](https://docs.kentico.com/x/kenticocopilot_guides) documentation.
+To learn more about Kentico's suite of AI development tools, see the [KentiCopilot](https://docs.kentico.com/x/kenticocopilot_guides) documentation. 
 
 We recommend installing the plugins and skills from the [KentiCopilot GitHub repository](https://github.com/Kentico/xperience-by-kentico-kenticopilot). The provided skills are optimized to help agents perform development tasks in Xperience by Kentico.
 
@@ -20,4 +18,4 @@ We recommend installing the plugins and skills from the [KentiCopilot GitHub rep
 
 When installed with the `--cloud` parameter, this project also provides tools and configuration for deploying the site to Kentico's [SaaS](https://docs.kentico.com/x/saas_overview_xp) environment.
 
-For more information, see [Deploy to the SaaS environment](https://docs.kentico.com/guides/configuration/saas/saas-walkthrough/saas-install-configure-project.html).
+For more information see [Deploy to the SaaS environment](https://docs.xperience.io/x/IgKQC).

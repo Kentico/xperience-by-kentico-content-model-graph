@@ -321,8 +321,8 @@
 .cmg-relationships-edge-label__entry + .cmg-relationships-edge-label__entry {
   margin-top: 3px;
   padding-top: 3px;
-  border-top: var(--border-width-default, 1px) var(--border-style-default, solid)
-    var(--color-divider-default, #dfdfdf);
+  border-top: var(--border-width-default, 1px)
+    var(--border-style-default, solid) var(--color-divider-default, #dfdfdf);
 }
 
 /* The count of references the chip had no room for. The tooltip spells every one of them out. */

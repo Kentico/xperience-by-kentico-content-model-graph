@@ -23,10 +23,9 @@ namespace Kentico.Xperience.Labs.ContentModelGraph.Admin;
 /// <remarks>
 /// Deliberately not a <see cref="ContentItemRelationshipsPageBase{TClientProperties}" />. That base is built
 /// around the content item the page is hosted on - it validates the page against one, checks permissions
-/// against one, and roots the graph at one. A form is not a content item: it has no content item identifier,
-/// no language variant and no workspace or channel to evaluate permissions against, and the Forms application
-/// governs access to this page instead. What the two pages genuinely share - expanding a neighbouring content
-/// item, and the permission check that guards it - lives in
+/// against one, and roots the graph at one. A form is not a content item: it has no content item identifier
+/// and no language variant, and the Forms application governs access to this page instead. What the two pages
+/// genuinely share - expanding a neighbouring content item, and the permission check that guards it - lives in
 /// <see cref="RelationshipGraphPageBase{TClientProperties}" />, which both derive from.
 /// </remarks>
 internal sealed class FormRelationshipsPage(
