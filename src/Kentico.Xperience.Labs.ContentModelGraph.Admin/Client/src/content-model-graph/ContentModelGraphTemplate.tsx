@@ -425,6 +425,7 @@ const ContentModelGraph = ({
             edgeTypes={edgeTypes}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
+            forceColorMode="light"
             nodesConnectable={false}
             minZoom={0.05}
             fitView
