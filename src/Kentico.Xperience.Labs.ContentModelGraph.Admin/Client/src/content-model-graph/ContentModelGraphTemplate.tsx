@@ -1,4 +1,8 @@
-import Dagre from "@dagrejs/dagre";
+import Dagre, {
+  type EdgeLabel,
+  type GraphLabel,
+  type NodeLabel,
+} from "@dagrejs/dagre";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Background,
@@ -119,7 +123,11 @@ const layout = (
   edges: ClassEdge[],
   direction: "LR" | "TB",
 ) => {
-  const graph = new Dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
+  const graph = new Dagre.graphlib.Graph<
+    GraphLabel,
+    NodeLabel,
+    EdgeLabel
+  >().setDefaultEdgeLabel(() => ({}));
   graph.setGraph({
     rankdir: direction,
     ranksep: 160,
@@ -187,8 +195,8 @@ const layout = (
     return {
       ...node,
       position: {
-        x: positioned.x - CLASS_NODE_WIDTH / 2,
-        y: positioned.y - (heights.get(node.id) ?? 0) / 2,
+        x: (positioned.x ?? 0) - CLASS_NODE_WIDTH / 2,
+        y: (positioned.y ?? 0) - (heights.get(node.id) ?? 0) / 2,
       },
     };
   });
@@ -417,6 +425,7 @@ const ContentModelGraph = ({
             edgeTypes={edgeTypes}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
+            forceColorMode="light"
             nodesConnectable={false}
             minZoom={0.05}
             fitView
