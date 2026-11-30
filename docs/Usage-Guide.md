@@ -5,7 +5,7 @@
 Add the package to the Xperience ASP.NET Core application:
 
 ```powershell
-dotnet add package Kentico.Xperience.Labs.ContentModelGraph.Admin --version 3.0.0-prerelease-1
+dotnet add package Kentico.Xperience.Labs.ContentModelGraph.Admin --version 3.0.0
 ```
 
 Register the library services in `Program.cs` before `builder.Build()`:

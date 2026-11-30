@@ -86,7 +86,7 @@ Watch and see how you can use this library to explore the entire data model of y
 ## Package Installation
 
 ```powershell
-dotnet add package Kentico.Xperience.Labs.ContentModelGraph.Admin --version 3.0.0-prerelease-1
+dotnet add package Kentico.Xperience.Labs.ContentModelGraph.Admin --version 3.0.0
 ```
 
 ## Quick Start
