@@ -1,4 +1,8 @@
-import Dagre from "@dagrejs/dagre";
+import Dagre, {
+  type EdgeLabel,
+  type GraphLabel,
+  type NodeLabel,
+} from "@dagrejs/dagre";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Background,
@@ -214,7 +218,11 @@ const layout = (
   edgeFields: ReadonlyMap<string, string>,
   direction: RelationshipLayoutDirection,
 ) => {
-  const graph = new Dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
+  const graph = new Dagre.graphlib.Graph<
+    GraphLabel,
+    NodeLabel,
+    EdgeLabel
+  >().setDefaultEdgeLabel(() => ({}));
   graph.setGraph({
     rankdir: direction,
     ranksep: 160,
@@ -268,7 +276,7 @@ const layout = (
     nodes.map((node) => {
       const positioned = graph.node(node.id);
 
-      return [node.id, { x: positioned.x, y: positioned.y }];
+      return [node.id, { x: positioned.x ?? 0, y: positioned.y ?? 0 }];
     }),
   );
 
