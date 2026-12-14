@@ -105,6 +105,12 @@ $removedTags = @('upstream')
 if ($setup.noAdmin) { $removedTags += 'admin' }
 if (-not $usesAzure) { $removedTags += 'azure' }
 if ($setup.example) { $removedTags += 'package' }
+# Family blocks: "kentico" (Kentico and Labs), "fullsupport" (Kentico), "labs", "community"
+$removedTags += switch ($setup.family) {
+    'Kentico' { 'labs', 'community' }
+    'Labs' { 'fullsupport', 'community' }
+    'Community' { 'kentico', 'fullsupport', 'labs' }
+}
 
 function Get-Applicability([string]$path) {
     if ($path -match '^(\.github/workflows/template-smoke\.yml|\.claude/skills/setup-repo/|\.config/template\.json$)') { return 'template-only' }
@@ -112,6 +118,8 @@ function Get-Applicability([string]$path) {
     if (-not $usesAzure -and $path -match '^(\.azuredevops/|Directory\.Build\.targets$)') { return 'not-applicable' }
     if (($setup.family -ne 'Community' -or $setup.example) -and $path -eq '.github/workflows/publish.yml') { return 'not-applicable' }
     if ($setup.example -and $path -match '^src/[^/]+\.Libs\.slnx$') { return 'not-applicable' }
+    # Merge queues need an organization-owned repository; setup-repo deletes this ruleset for Community
+    if ($setup.family -eq 'Community' -and $path -eq '.github/rulesets/merge-queue.json') { return 'not-applicable' }
     $null
 }
 
@@ -151,12 +159,24 @@ function Format-Rendered([string]$path, [byte[]]$bytes) {
 # Extracts the template's files at a revision into a folder
 function Export-Revision([string]$rev, [string[]]$files, [string]$dest) {
     New-Item -ItemType Directory -Force $dest | Out-Null
-    if (-not $files) { return }
-    $zip = Join-Path $Out "$([guid]::NewGuid()).zip"
-    git -C $Template archive --format=zip --output $zip $rev -- @files
-    if ($LASTEXITCODE -ne 0) { throw "git archive failed for $rev" }
-    Expand-Archive $zip -DestinationPath $dest -Force
-    Remove-Item $zip
+    # Batches keep each command line under the Windows limit (32,767 characters): the DancingGoat
+    # CI repository alone can change thousands of files between releases
+    $batch = [Collections.Generic.List[string]]::new()
+    $length = 0
+    foreach ($file in @($files) + $null) {
+        if ($batch.Count -and ($null -eq $file -or $length + $file.Length -gt 20000)) {
+            $zip = Join-Path $Out "$([guid]::NewGuid()).zip"
+            # Out-Null redirects output: some hosts without a console fail a native command whose output
+            # is not redirected ("StandardOutputEncoding is only supported when standard output is redirected")
+            git -C $Template archive --format=zip --output $zip $rev -- @batch | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "git archive failed for $rev" }
+            Expand-Archive $zip -DestinationPath $dest -Force
+            Remove-Item $zip
+            $batch.Clear()
+            $length = 0
+        }
+        if ($null -ne $file) { $batch.Add($file); $length += $file.Length + 3 }
+    }
 }
 
 $changes = git -C $Template diff --name-status --no-renames $Base $Target | ForEach-Object {

@@ -55,7 +55,20 @@ public sealed partial class AiRichTextImageResolver : IAiRichTextImageResolver
 
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<RichTextImageTag>> Resolve(string html, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<RichTextImageTag>> Resolve(string html, CancellationToken cancellationToken)
+    {
+        return Resolve(html, null, null, cancellationToken);
+    }
+
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<RichTextImageTag>> ResolvePublished(string html, string defaultLanguageName, CancellationToken cancellationToken)
+    {
+        return Resolve(html, defaultLanguageName, false, cancellationToken);
+    }
+
+
+    private async Task<IReadOnlyList<RichTextImageTag>> Resolve(string html, string defaultLanguageName, bool? isForPreview, CancellationToken cancellationToken)
     {
         var imageTags = GetImageTags(html).ToList();
         if (imageTags.Count == 0)
@@ -69,7 +82,7 @@ public sealed partial class AiRichTextImageResolver : IAiRichTextImageResolver
         {
             if (await IsExistingLanguage(imageKeysOfLanguage.Key, cancellationToken))
             {
-                await ResolveLanguage(imageKeysOfLanguage.Key, imageKeysOfLanguage, origins, cancellationToken);
+                await ResolveLanguage(imageKeysOfLanguage.Key ?? defaultLanguageName, isForPreview, imageKeysOfLanguage, origins, cancellationToken);
             }
         }
 
@@ -100,13 +113,14 @@ public sealed partial class AiRichTextImageResolver : IAiRichTextImageResolver
 
     private async Task ResolveLanguage(
         string languageName,
+        bool? isForPreview,
         IEnumerable<(Guid ContentItemGuid, Guid FieldGuid, string LanguageName)> imageKeys,
         Dictionary<(Guid ContentItemGuid, Guid FieldGuid, string LanguageName), AiProvenanceOrigin> origins,
         CancellationToken cancellationToken)
     {
         var items = await contentRetriever.RetrieveContentByGuids<Image>(
             imageKeys.Select(key => key.ContentItemGuid).Distinct().ToList(),
-            new RetrieveContentParameters { LanguageName = languageName },
+            new RetrieveContentParameters { LanguageName = languageName, IsForPreview = isForPreview },
             query => query.WithAiProvenance(),
             new RetrievalCacheSettings($"AiRichTextImages|{languageName}"),
             cancellationToken);
