@@ -9,7 +9,7 @@
       ]
     },
     "kentico.xperience.dbmanager": {
-      "version": "31.11.0",
+      "version": "32.0.1",
       "commands": [
         "kentico-xperience-dbmanager"
       ]

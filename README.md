@@ -74,14 +74,15 @@ Watch and see how you can use this library to explore the entire data model of y
 
 | Xperience Version | Library Version                                         |
 | ----------------- | ------------------------------------------------------- |
-| >= 31.11.0        | 3.0.0                                                   |
+| >= 32.0.1         | 4.0.0                                                   |
+| 31.11.x           | 3.0.0                                                   |
 | 31.9.2 - 31.10.x  | 2.0.0                                                   |
 | >= 31.7.3         | 1.0.0 - 1.1.0 (final release under the old package ID) |
 
 ### Dependencies
 
 - [ASP.NET Core 10.0](https://dotnet.microsoft.com/en-us/download)
-- [Xperience by Kentico](https://docs.kentico.com) 31.11.0 or newer
+- [Xperience by Kentico](https://docs.kentico.com) 32.0.1 or newer
 
 ## Package Installation
 

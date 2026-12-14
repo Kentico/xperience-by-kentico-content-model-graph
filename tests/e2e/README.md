@@ -43,7 +43,7 @@ Before a commit: `npm run format`, `npm run lint`, `npm run typecheck`. CI runs 
 
 ## CI
 
-The `e2e` job in `.github/workflows/ci.yml` runs SQL Server and Mailpit service containers, builds in Release, creates the database with `scripts/Initialize-Database.ps1` (restoring the committed CI repository, with Continuous Integration left off: `-NoContinuousIntegration`) (admin client embedded, no Proxy mode), and runs DancingGoat with `ASPNETCORE_ENVIRONMENT=CI` (`examples/DancingGoat/appsettings.CI.json`). It needs the license key in the `XPERIENCE_LICENSE_KEY` secret – as a repository secret, and as a Dependabot secret for Dependabot PRs. Without it the job's steps are skipped, as for PRs from forks. The HTML report is uploaded as the `playwright-report` artifact.
+The `e2e` job in `.github/workflows/ci.yml` starts SQL Server and Mailpit containers in the background while it builds in Release (`.github/scripts/Start-Containers.ps1`: each image pull times out and is retried, since a job service pull cannot be), creates the database with `scripts/Initialize-Database.ps1` (restoring the committed CI repository, with Continuous Integration left off: `-NoContinuousIntegration`) (admin client embedded, no Proxy mode), and runs DancingGoat with `ASPNETCORE_ENVIRONMENT=CI` (`examples/DancingGoat/appsettings.CI.json`). It needs the license key in the `XPERIENCE_LICENSE_KEY` secret – as an Actions secret, and as a Dependabot secret for Dependabot PRs. The Kentico organization manages both for its repositories; other repositories add them as repository secrets. Without it the job's steps are skipped, as for PRs from forks. The HTML report is uploaded as the `playwright-report` artifact.
 
 ## Configuration
 

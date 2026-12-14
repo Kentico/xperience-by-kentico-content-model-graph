@@ -119,39 +119,30 @@ jobs:
             --no-build `
             --no-restore
 
-  # Needs an Xperience license (XPERIENCE_LICENSE_KEY repository secret, and the same
-  # Dependabot secret for Dependabot PRs). Without it - e.g. PRs from forks - every
+  # Needs an Xperience license (XPERIENCE_LICENSE_KEY Actions secret, and the same
+  # Dependabot secret for Dependabot PRs; organization secrets in the Kentico
+  # organization, repository secrets otherwise). Without it - e.g. PRs from forks - every
   # step after checkout is skipped and the job passes.
   # Runs in parallel with build_and_test: building here is faster than waiting for its output.
   e2e:
     name: E2E Tests
     runs-on: ubuntu-latest
+    # A normal run takes about 10 minutes; the container retries can take up to about 28 (Start-Containers.ps1).
+    # Anything stuck fails here instead of after GitHub's 6-hour default
+    timeout-minutes: 45
     # Plain pwsh fails a step only on its last command's exit code; this fails it on any failing native command
     defaults:
       run:
         shell: pwsh -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true; . '{0}'"
 
-    services:
-      sql:
-        image: mcr.microsoft.com/mssql/server:2022-latest
-        env:
-          ACCEPT_EULA: Y
-          MSSQL_SA_PASSWORD: Pass@12345
-        ports:
-          - 1433:1433
-        options: >-
-          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Pass@12345 -C -Q 'SELECT 1'"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
-      # Pinned; dependabot does not update service images - bump by hand
-      mailpit:
-        image: axllent/mailpit:v1.31.6
-        ports:
-          - 1025:1025
-          - 8025:8025
-
+    # SQL Server and Mailpit run from steps (.github/scripts/Start-Containers.ps1), not job services: service
+    # images are pulled before any step, with no timeout or retry, so a stalled registry download hung the job
     env:
+      # Azure SQL Database container (public preview; Xperience SaaS runs on Azure SQL Database).
+      # Only a :latest tag is published.
+      SQL_IMAGE: mcr.microsoft.com/mssql/azure-sql-db-server:latest
+      # Pinned; dependabot does not update these images - bump by hand
+      MAILPIT_IMAGE: axllent/mailpit:v1.31.6
       ASPNETCORE_ENVIRONMENT: CI
       DOTNET_CLI_TELEMETRY_OPTOUT: 1
       DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
@@ -168,6 +159,15 @@ jobs:
       - name: Skip without license
         if: env.HAS_LICENSE != 'true'
         run: Write-Host "::notice title=E2E skipped::XPERIENCE_LICENSE_KEY is not available to this run."
+
+      # In the background, so the image pulls overlap the build; "Wait for containers" collects the result
+      - name: Start containers
+        if: env.HAS_LICENSE == 'true'
+        shell: bash
+        run: |
+          nohup pwsh -NoProfile -NonInteractive -File .github/scripts/Start-Containers.ps1 -Start \
+            -SqlImage "$SQL_IMAGE" -MailpitImage "$MAILPIT_IMAGE" -StateDirectory "$RUNNER_TEMP/containers" \
+            > /dev/null 2>&1 &
 
       - name: Setup .NET
         if: env.HAS_LICENSE == 'true'
@@ -191,6 +191,10 @@ jobs:
         run: |
           dotnet restore --locked-mode
           dotnet build --configuration Release --no-restore
+
+      - name: Wait for containers
+        if: env.HAS_LICENSE == 'true'
+        run: ./.github/scripts/Start-Containers.ps1 -Wait -StateDirectory (Join-Path $env:RUNNER_TEMP 'containers')
 
       # Restores examples/DancingGoat/App_Data/CIRepository with the Release build's Xperience CLI and leaves
       # Xperience Continuous Integration off: test runs must not write to the repository, and concurrent

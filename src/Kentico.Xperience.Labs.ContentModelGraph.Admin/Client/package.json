@@ -19,8 +19,8 @@
   },
   "dependencies": {
     "@dagrejs/dagre": "3.1.4",
-    "@kentico/xperience-admin-base": "31.11.0",
-    "@kentico/xperience-admin-components": "31.11.0",
+    "@kentico/xperience-admin-base": "32.0.1",
+    "@kentico/xperience-admin-components": "32.0.1",
     "@xyflow/react": "13.1.0",
     "react": "18.3.1",
     "react-dom": "18.3.1"
@@ -32,8 +32,8 @@
     "@babel/preset-react": "7.29.17",
     "@babel/preset-typescript": "7.29.17",
     "@eslint/js": "10.0.1",
-    "@kentico/xperience-webpack-config": "31.11.0",
-    "@types/react": "18.3.31",
+    "@kentico/xperience-webpack-config": "32.0.1",
+    "@types/react": "18.3.32",
     "@types/react-dom": "18.3.7",
     "babel-loader": "10.1.1",
     "css-loader": "7.1.5",

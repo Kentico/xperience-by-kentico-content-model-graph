@@ -9,7 +9,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@kentico/management-api-mcp@31.11.0"
+        "@kentico/management-api-mcp@32.0.1"
       ],
       "env": {
         "MANAGEMENT_API_URL": "http://localhost:6893/kentico-api/management",

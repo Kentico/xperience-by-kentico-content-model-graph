@@ -9,8 +9,8 @@
   <!-- Minimum Xperience version the libraries in src/ support. examples/Directory.Packages.props
        overrides these for DancingGoat and adds its other Xperience packages. -->
   <ItemGroup Label="Xperience">
-    <PackageVersion Include="Kentico.Xperience.Admin" Version="31.11.0" />
-    <PackageVersion Include="Kentico.Xperience.WebApp" Version="31.11.0" />
+    <PackageVersion Include="Kentico.Xperience.Admin" Version="32.0.1" />
+    <PackageVersion Include="Kentico.Xperience.WebApp" Version="32.0.1" />
   </ItemGroup>
   <ItemGroup Label="Aspire">
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
