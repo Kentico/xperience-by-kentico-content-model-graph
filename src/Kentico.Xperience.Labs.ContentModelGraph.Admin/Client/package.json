@@ -18,7 +18,7 @@
     "node": ">=26"
   },
   "dependencies": {
-    "@dagrejs/dagre": "3.1.4",
+    "@dagrejs/dagre": "3.1.5",
     "@kentico/xperience-admin-base": "32.0.1",
     "@kentico/xperience-admin-components": "32.0.1",
     "@xyflow/react": "13.1.0",
@@ -26,9 +26,9 @@
     "react-dom": "18.3.1"
   },
   "devDependencies": {
-    "@babel/core": "7.29.17",
-    "@babel/plugin-transform-runtime": "7.29.18",
-    "@babel/preset-env": "7.29.17",
+    "@babel/core": "7.29.20",
+    "@babel/plugin-transform-runtime": "7.29.20",
+    "@babel/preset-env": "7.29.20",
     "@babel/preset-react": "7.29.17",
     "@babel/preset-typescript": "7.29.17",
     "@eslint/js": "10.0.1",
@@ -37,16 +37,16 @@
     "@types/react-dom": "18.3.7",
     "babel-loader": "10.1.1",
     "css-loader": "7.1.5",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.15.0",
-    "prettier": "3.10.2",
+    "prettier": "3.10.3",
     "style-loader": "4.0.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0",
-    "webpack": "5.113.0",
+    "typescript-eslint": "8.76.0",
+    "webpack": "5.114.0",
     "webpack-cli": "7.3.3",
-    "webpack-dev-server": "6.2.1"
+    "webpack-dev-server": "6.4.1"
   },
   "overrides": {
     "react": "$react",
