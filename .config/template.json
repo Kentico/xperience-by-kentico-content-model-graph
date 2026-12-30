@@ -1,7 +1,7 @@
 {
   "template": "Kentico/repo-template-xperience",
-  "version": "v2.1.0",
-  "commit": "fd42b861024077cce1fd65327cbe59a99ea6e9dc",
+  "version": "v2.1.2",
+  "commit": "6424817106fd43b47ad1829157483b7e6227e80b",
   "setup": {
     "family": "Labs",
     "name": "ContentModelGraph",

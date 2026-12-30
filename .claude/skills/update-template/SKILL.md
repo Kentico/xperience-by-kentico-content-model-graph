@@ -77,6 +77,7 @@ For each release, oldest first (`<from>` is the previous release, or the baselin
 3. See what each changed file means here. The script renders the template's files with this repository's names, in a folder outside the repository, and merges each change into this repository's copy without changing it:
    `./.claude/skills/update-template/scripts/Compare-TemplateFiles.ps1 -Template $tmpl -Base <from> -Target <tag>`
    It lists a status per file (the script's header explains each) and writes `<path>.base`, `.target`, and `.merged` to its output folder. Read the rendered change with `git diff --no-index <out>/<path>.base <out>/<path>.target`.
+   When the `setup-repo` skill changed in the release, the script also runs each side's own `Rename-Template.ps1` with this repository's `setup` choices, and lists files whose setup result changed though the template file did not (Source `setup`; for example, ruleset bypass modes). This takes a little longer. Review them like any other change; the pull request that changed `setup-repo` explains why.
 4. Decide per change, and note the reason:
    - **adopt**: it fits as is
    - **adapt**: it fits, but this repository's names or local changes need a different form
